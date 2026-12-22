@@ -1,0 +1,20 @@
+.opts{display:grid;gap:10px;margin:18px 0 0}
+.opt{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;padding:14px 18px;border:1px solid var(--border-color);border-radius:10px;background:var(--surface-color);color:var(--text-color);font-size:16px;line-height:1.45;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--primary-color);background:var(--hover-color)}
+.opt:disabled{cursor:default}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--background-color);font-weight:700;font-size:14px}
+.opt.right{border-color:var(--success-color);background:var(--success-bg)}
+.opt.right .k{background:var(--success-color);color:#fff}
+.opt.wrong{border-color:var(--danger-color);background:var(--danger-bg)}
+.opt.wrong .k{background:var(--danger-color);color:#fff}
+.done{text-align:center;padding:24px 8px}
+.done b{display:block;font-size:32px;margin-bottom:4px}
+/* Kodeudsnit i IntelliJ New UI, "Dark" */
+.code{margin:14px 0 0;border-radius:10px;overflow:hidden;background:#1E1F22;color:#BCBEC4;border:1px solid #393B40}
+.code figcaption{padding:8px 14px;font-size:13px;color:#DFE1E5;background:#2B2D30;border-bottom:1px solid #393B40}
+.code .src{overflow:auto;max-height:480px}
+.code .part{display:grid;grid-template-columns:auto 1fr;min-width:max-content}
+.code .part+.part{border-top:1px dashed #43454A}
+.code pre{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;margin:0;padding:12px 18px 12px 0;font-size:13.5px;line-height:1.6;tab-size:4}
+.code .ln{padding:12px 14px 12px 16px;color:#4B5059;text-align:right;user-select:none;position:sticky;left:0;background:#1E1F22}
+.code .k{color:#CF8E6D}.code .s{color:#6AAB73}.code .n{color:#2AACB8}.code .cm{color:#7A7E85}.code .an{color:#B3AE60}.code .fn{color:#56A8F5}.code .fd{color:#C77DBB}.code .cn{color:#C77DBB;font-style:italic}.code .tg{color:#D5B778}.code .at{color:#BCBEC4}

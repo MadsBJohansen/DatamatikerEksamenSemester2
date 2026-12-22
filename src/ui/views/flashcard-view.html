@@ -1,0 +1,24 @@
+<section class="panel flash-view">
+  <div class="subjects" data-ref="subjects" role="group" aria-label="Vælg fag"></div>
+  <div class="meta"><span class="badge" data-ref="topic">–</span><span data-ref="count"></span><span class="actions" data-ref="actions"></span></div>
+  <button class="card" data-ref="card" aria-live="polite">
+    <span class="card-side" data-ref="side">Spørgsmål</span>
+    <span class="card-text" data-ref="front"></span>
+    <span class="card-back" data-ref="back" hidden></span>
+    <span class="card-hint" data-ref="hint">Klik eller tryk mellemrum for at vende kortet</span>
+  </button>
+  <form class="answer" data-ref="answerForm">
+    <div class="ed"><textarea data-ref="answer" rows="3" aria-label="Dit svar" placeholder="Skriv dit svar … (Enter tjekker, Shift+Enter giver ny linje)"></textarea></div>
+    <button class="btn" data-ref="check">Tjek svar</button>
+  </form>
+  <div class="ai" data-ref="ai" role="status"></div>
+  <div class="score" data-ref="score" role="status" hidden></div>
+  <div class="bar">
+    <button class="btn btn-secondary" data-ref="prev">Forrige</button>
+    <button class="btn btn-bad" data-ref="no" hidden>Kunne ikke</button>
+    <button class="btn btn-good" data-ref="yes" hidden>Kunne</button>
+    <button class="btn" data-ref="next">Næste</button>
+    <span class="kbd">Mellemrum vender · 1 kunne ikke · 2 kunne · ← →</span>
+  </div>
+  <p class="weights" data-ref="weights"></p>
+</section>

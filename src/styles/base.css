@@ -1,0 +1,25 @@
+/* Samme rolige forretningssystem som Bilabonnement-appens style.css:
+   --primary-color #2f6bc4, grå baggrund, hvide paneler, runde knapper. */
+:root{color-scheme:light;--primary-color:#2f6bc4;--background-color:#f0f1f3;--surface-color:#fff;--text-color:#1f2937;--border-color:#d5d9dd;--muted-color:#556b82;--border-radius:60px;--success-color:#15803d;--success-bg:#dcfce7;--info-color:#1d4ed8;--info-bg:#dbeafe;--warning-color:#7a3e0e;--warning-bg:#fdf1e7;--danger-color:#b42318;--danger-bg:#fee2e2;--dark-gray:#374151;--input-border-color:#c7ccd1;--divider-color:#e5e7eb;--hover-color:#f5f8fd}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--background-color);color:var(--text-color);overflow-x:clip}
+h1{margin:0;font-size:28px}h2{margin:0 0 16px;font-size:18px}h3{margin:0}
+code,pre,textarea,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+button,select{font:inherit}
+:focus-visible{outline:3px solid var(--primary-color);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.badge{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--info-bg);color:var(--info-color)}
+.car-status-AVAILABLE{background:var(--success-bg);color:var(--success-color)}
+.car-status-RENTED{background:var(--info-bg);color:var(--info-color)}
+.car-status-RETURNED,.car-status-DAMAGED,.car-status-UNDER_REPAIR{background:var(--warning-bg);color:var(--warning-color)}
+.car-status-SOLD,.car-status-DISCHARGED{background:var(--dark-gray);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border:none;border-radius:var(--border-radius);background:var(--primary-color);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.btn:hover{background:#24549c}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-secondary{background:var(--surface-color);color:var(--text-color);border:1px solid var(--border-color)}
+.btn-secondary:hover{background:var(--background-color)}
+.chip{min-height:30px;padding:4px 14px;border:1px solid var(--border-color);border-radius:999px;background:var(--surface-color);color:var(--text-color);font-size:13px;cursor:pointer}
+.chip:hover{background:var(--hover-color)}
+.chip small{margin-left:6px;color:var(--muted-color)}
+.chip[aria-pressed=true]{border-color:var(--primary-color);background:var(--info-bg);color:var(--primary-color)}

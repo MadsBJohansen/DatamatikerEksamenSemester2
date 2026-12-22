@@ -1,0 +1,855 @@
+{
+ "p01": {
+  "caption": "LoginController.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "@PostMapping(\"/login\")\npublic String login(@RequestParam String username,\n                    @RequestParam String password,\n                    HttpSession session,\n                    Model model) {\n    User user = userService.login(username, password);\n\n    if (user != null) {\n        session.setAttribute(\"user\", user);\n        return \"redirect:/user/showUser-page\";\n    }\n    model.addAttribute(\"error\", \"invalid username or password\");\n    return \"index\";\n}",
+    "start": 24,
+    "fields": [
+     "userService"
+    ]
+   }
+  ]
+ },
+ "p02": {
+  "caption": "DamageController.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "@GetMapping(\"/damage-reports\")\npublic String showDamageReports(Model model, HttpSession session) {\n    if (session.getAttribute(\"user\") == null) {\n        return \"redirect:/\";\n    }\n    model.addAttribute(\"contracts\", contractService.findContractsWithoutReport());\n    model.addAttribute(\"reports\", damageService.findAllReports());\n    model.addAttribute(\"pendingContracts\", contractService.findPendingContracts());\n    return \"damage-reports\";\n}",
+    "start": 37,
+    "fields": [
+     "damageService",
+     "contractService",
+     "carService",
+     "customerService"
+    ]
+   }
+  ]
+ },
+ "p03": {
+  "caption": "ContractController.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "@PostMapping(\"/contract/createContract\")\npublic String createContract(@ModelAttribute Contract contract, Model model, HttpSession session){\n\n    User user = (User) session.getAttribute(\"user\");\n    if (user == null) {\n        return \"redirect:/\";\n    }\n    if (!user.hasRole(Role.DATA_REGISTRATION)) {\n        model.addAttribute(\"error\", \"Only Data Registration can create new contracts\");\n        return showContracts(\"\", model, session);\n    }\n    contract.setUserId(user.getId());\n    try {\n        contractService.createContract(contract);\n    } catch (ContractException | CarException e) {\n        model.addAttribute(\"error\", e.getMessage());\n        return showContracts(\"\", model, session);\n    }\n\n    return \"redirect:/contract/showContracts\";\n}",
+    "start": 97,
+    "fields": [
+     "contractService",
+     "carService",
+     "customerService",
+     "locationService"
+    ]
+   }
+  ]
+ },
+ "p04": {
+  "caption": "CarController.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "@PostMapping(\"/car/editCar\")\npublic String editCar(@ModelAttribute Car car, Model model, HttpSession session) {\n    User user = (User) session.getAttribute(\"user\");\n    if (user == null) {\n        return \"redirect:/\";\n    }\n    if (!user.hasRole(Role.DATA_REGISTRATION)) {\n        model.addAttribute(\"error\", \"Only Data Registration can edit cars\");\n        return showCar(model, car.getId(), session);\n    }\n    try {\n        carService.updateCar(car);\n    } catch (CarException exception) {\n        model.addAttribute(\"error\", exception.getMessage());\n    }\n    return showCar(model, car.getId(), session);\n}",
+    "start": 119,
+    "fields": [
+     "carService",
+     "locationService",
+     "contractService",
+     "customerService",
+     "statisticsService"
+    ]
+   }
+  ]
+ },
+ "p05": {
+  "caption": "CarService.java · car.html",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public int getMaxCarYear() {\n    return Year.now().getValue() + 1;\n}\n\n// Ansvarlig: AA\nprivate void validateMaxCarYear(Car car) {\n    int maxCarYear = getMaxCarYear();\n    if (car.getYear() > maxCarYear) {\n        throw new CarException(\"Car year cannot be later than \" + maxCarYear + \".\");\n    }\n}",
+    "start": 175,
+    "fields": [
+     "carRepo"
+    ]
+   },
+   {
+    "lang": "html",
+    "code": "<input id=\"year\" type=\"number\" th:field=\"*{year}\" th:max=\"${maxCarYear}\" required>",
+    "start": 212,
+    "fields": []
+   }
+  ]
+ },
+ "p06": {
+  "caption": "CarController.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "@GetMapping(\"/car/showCars\")\npublic String showCars(Model model, HttpSession session, @RequestParam(required = false) CarStatus status) {\n    if (session.getAttribute(\"user\") == null) {\n        return \"redirect:/\";\n    }\n    if (status != null) {\n        model.addAttribute(\"cars\", statisticsService.getCarsByStatus(status.name()));\n    } else {\n        model.addAttribute(\"cars\", carService.findAllCarsOrderedByStatus());\n    }\n    if (!model.containsAttribute(\"car\")){\n        model.addAttribute(\"car\", new Car());\n    }\n\n    model.addAttribute(\"locations\", locationService.findAllLocations());\n    model.addAttribute(\"statuses\", CarStatus.values());\n    model.addAttribute(\"selectedStatus\", status);\n    model.addAttribute(\"maxCarYear\", carService.getMaxCarYear());\n    return \"cars\";\n}",
+    "start": 44,
+    "fields": [
+     "carService",
+     "locationService",
+     "contractService",
+     "customerService",
+     "statisticsService"
+    ]
+   }
+  ]
+ },
+ "p07": {
+  "caption": "CarController.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "@ExceptionHandler({\n        MethodArgumentNotValidException.class,\n        MethodArgumentTypeMismatchException.class,\n        MissingServletRequestParameterException.class\n})\npublic String handleConversionError(Model model, HttpSession session) {\n    model.addAttribute(\"error\", \"Check the entered values.\");\n    return showCars(model, session, null);\n}",
+    "start": 187,
+    "fields": [
+     "carService",
+     "locationService",
+     "contractService",
+     "customerService",
+     "statisticsService"
+    ]
+   }
+  ]
+ },
+ "p08": {
+  "caption": "ContractController.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public class ContractController {\n    private final ContractService contractService;\n    private final CarService carService;\n    private final CustomerService customerService;\n    private final LocationService locationService;\n\n    // Ansvarlige: RG, MJ\n    public ContractController(ContractService contractService, CarService carService, CustomerService customerService, LocationService locationService) {\n        this.contractService = contractService;\n        this.carService = carService;\n        this.customerService = customerService;\n        this.locationService = locationService;\n    }",
+    "start": 24,
+    "fields": [
+     "contractService",
+     "carService",
+     "customerService",
+     "locationService"
+    ]
+   }
+  ]
+ },
+ "p09": {
+  "caption": "ContractController.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "@PostMapping(\"/contract/createContract\")\npublic String createContract(@ModelAttribute Contract contract, Model model, HttpSession session){\n\n    User user = (User) session.getAttribute(\"user\");\n    if (user == null) {\n        return \"redirect:/\";\n    }\n    if (!user.hasRole(Role.DATA_REGISTRATION)) {\n        model.addAttribute(\"error\", \"Only Data Registration can create new contracts\");\n        return showContracts(\"\", model, session);\n    }\n    contract.setUserId(user.getId());\n    try {\n        contractService.createContract(contract);\n    } catch (ContractException | CarException e) {\n        model.addAttribute(\"error\", e.getMessage());\n        return showContracts(\"\", model, session);\n    }\n\n    return \"redirect:/contract/showContracts\";\n}",
+    "start": 97,
+    "fields": [
+     "contractService",
+     "carService",
+     "customerService",
+     "locationService"
+    ]
+   }
+  ]
+ },
+ "p10": {
+  "caption": "User.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public boolean hasRole(Role... roles) {\n    if (role == Role.ADMIN) {\n        return true;\n    }\n    for (Role r : roles) {\n        if (role == r) {\n            return true;\n        }\n    }\n    return false;\n}",
+    "start": 99,
+    "fields": [
+     "id",
+     "firstName",
+     "lastName",
+     "username",
+     "passwordHash",
+     "role",
+     "active"
+    ]
+   }
+  ]
+ },
+ "p11": {
+  "caption": "DamageController.java · DamageService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "@PostMapping(\"/damage-reports/{reportId}/finish\")\npublic String finishReport(@PathVariable int reportId, HttpSession session, Model model) {\n    User user = (User) session.getAttribute(\"user\");\n    if (user == null) {\n        return \"redirect:/\";\n    }\n    if (!user.hasRole(Role.DAMAGE_AND_REPAIR)) {\n        model.addAttribute(\"error\", \"Only Damage and Repair can finish reports\");\n        return showDamageReport(reportId ,model, session);\n    }\n\n    DamageReport report = damageService.findReportByReportId(reportId);\n    if (report == null) {\n        model.addAttribute(\"error\", \"Damage report not found.\");\n        return showDamageReports(model, session);\n    }\n\n    damageService.finishReport(reportId);\n    return \"redirect:/damage-reports\";\n}",
+    "start": 130,
+    "fields": [
+     "damageService",
+     "contractService",
+     "carService",
+     "customerService"
+    ]
+   },
+   {
+    "lang": "java",
+    "code": "public void finishReport(int reportId) {\n    if (hasDamages(reportId)) {\n        DamageReport report = damageRepo.findReportByReportId(reportId);\n        Contract contract = contractRepo.findById(report.getContractId());\n        carService.changeStatus(contract.getCarId(), CarStatus.UNDER_REPAIR);\n    }\n    damageRepo.finishReport(reportId);\n}",
+    "start": 104,
+    "fields": [
+     "damageRepo",
+     "contractService",
+     "contractRepo",
+     "carService"
+    ]
+   }
+  ]
+ },
+ "p12": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "@Transactional\npublic void createContract (Contract contract) {\n    validateRequiredIds(contract);\n    validateStartDate(contract);\n    validatePeriod(contract);\n    validateCarAvailability(contract);\n\n    //Calculates monthly price with discount. (3 months = 0%, 6 months = 5%, 12 months = 10%)\n    contract.setMonthlyPrice(calculateMonthlyPrice(contract.getCarId()).multiply(rateDiscount(contract)));\n\n    try {\n        contractRepo.saveContract(contract);\n    } catch (DataIntegrityViolationException e) {\n        throw new ContractException(\"Check the customer, car, location and contract details.\", e);\n    }\n    //The contract-status will only change if the contract is starting within 4 months.\n    if (contract.getStartDate().isBefore(LocalDate.now().plusMonths(contract.getRentedWithinMonths()))) {\n        carService.changeStatus(contract.getCarId(), CarStatus.RENTED);\n    }\n}",
+    "start": 37,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   }
+  ]
+ },
+ "p13": {
+  "caption": "ContractException.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public class ContractException extends RuntimeException {\n    // Ansvarlig: MJ\n    public ContractException(String message) {\n        super(message);\n    }\n\n    // Ansvarlig: AA\n    public ContractException(String message, Throwable cause) {\n        super(message, cause);\n    }\n}",
+    "start": 3,
+    "fields": []
+   }
+  ]
+ },
+ "p14": {
+  "caption": "ContractService.java · CarRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "private void validateCarAvailability(Contract contract) {\n    // Creation and editing must wait for each other when choosing the same car.\n    carService.lockCar(contract.getCarId());\n    // A sold or discharged car can never be rented again.\n    // Otherwise the car is only blocked if another open contract overlaps the period.\n    String status = carService.getCurrentStatus(contract.getCarId());\n    if (CarStatus.SOLD.name().equals(status) || CarStatus.DISCHARGED.name().equals(status)\n            || contractRepo.hasOverlappingContract(contract.getCarId(),\n            contract.getId(),\n            contract.getStartDate(),\n            contract.getContractEndDate())) {\n        throw new ContractException(\"The car is not available in this period\");\n    }\n}",
+    "start": 91,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   },
+   {
+    "lang": "java",
+    "code": "public void lockCar(int carId) {\n    String sql = \"SELECT id FROM car WHERE id = ? FOR UPDATE\";\n    jdbcTemplate.queryForList(sql, Integer.class, carId);\n}",
+    "start": 44,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p15": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public BigDecimal calculateMonthlyPrice(int carId){\n    Car car = carService.findById(carId);\n\n    // The car is expected to be sold for\n    // 70% of the base price,\n    // 36 months after the car is bought.\n    // Profit margin is 30%\n    BigDecimal rate = new BigDecimal(\"0.3\");\n    BigDecimal totalMonthsOwned = new BigDecimal(\"36\");\n    BigDecimal basePriceMinusSalesPrice = car.getBasePrice().multiply(rate);\n    BigDecimal profitMargin = new BigDecimal(\"1.3\");\n    BigDecimal monthlyCost = basePriceMinusSalesPrice.divide(totalMonthsOwned, 2, RoundingMode.HALF_UP);\n    return monthlyCost.multiply(profitMargin);\n}",
+    "start": 254,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   },
+   {
+    "lang": "java",
+    "code": "public BigDecimal rateDiscount(Contract contract){\n\n    if (contract.getPeriod() == 6){\n        // 6 months 5% discount\n        return new BigDecimal(\"0.95\");\n\n    } else if(contract.getPeriod() == 12) {\n        // 12 months 10% discount\n        return new BigDecimal(\"0.9\");\n    }\n    return new BigDecimal(\"1\");\n}",
+    "start": 270,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   }
+  ]
+ },
+ "p16": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public BigDecimal calculateMonthlyPrice(int carId){\n    Car car = carService.findById(carId);\n\n    // The car is expected to be sold for\n    // 70% of the base price,\n    // 36 months after the car is bought.\n    // Profit margin is 30%\n    BigDecimal rate = new BigDecimal(\"0.3\");\n    BigDecimal totalMonthsOwned = new BigDecimal(\"36\");\n    BigDecimal basePriceMinusSalesPrice = car.getBasePrice().multiply(rate);\n    BigDecimal profitMargin = new BigDecimal(\"1.3\");\n    BigDecimal monthlyCost = basePriceMinusSalesPrice.divide(totalMonthsOwned, 2, RoundingMode.HALF_UP);\n    return monthlyCost.multiply(profitMargin);\n}",
+    "start": 254,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   }
+  ]
+ },
+ "p17": {
+  "caption": "ContractServiceTest.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "@Test\nvoid shouldCreateAvailableContractWithCalculatedMonthlyPrice() {\n    Contract contract = validContract();\n    contract.setMonthlyPrice(new BigDecimal(\"-0.01\"));\n    Car car = new Car();\n    car.setBasePrice(new BigDecimal(\"144000.00\"));\n    when(carService.getCurrentStatus(contract.getCarId())).thenReturn(\"AVAILABLE\");\n    when(carService.findById(contract.getCarId())).thenReturn(car);\n\n    contractService.createContract(contract);\n\n    assertEquals(0, new BigDecimal(\"1482.00\").compareTo(contract.getMonthlyPrice()));\n    verify(contractRepo).saveContract(contract);\n    verify(carService).changeStatus(contract.getCarId(), CarStatus.RENTED);\n}",
+    "start": 48,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService",
+     "contractService"
+    ]
+   }
+  ]
+ },
+ "p18": {
+  "caption": "Contract.java · ContractService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "// The car gets the status RENTED when the contract starts within this many months.\nprivate int rentedWithinMonths = 4;",
+    "start": 20,
+    "fields": [
+     "id",
+     "customerId",
+     "carId",
+     "locationId",
+     "userId",
+     "startDate",
+     "carReturnDate",
+     "returnMileage",
+     "canceledAt",
+     "period",
+     "monthlyPrice",
+     "rentedWithinMonths"
+    ]
+   },
+   {
+    "lang": "java",
+    "code": "private boolean startsWithinRentedWindow(Contract contract) {\n    return contract.getStartDate().isBefore(LocalDate.now().plusMonths(contract.getRentedWithinMonths()));\n}",
+    "start": 342,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   }
+  ]
+ },
+ "p19": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public boolean canCancel(Contract c) {\n    return c.getCanceledAt() == null\n            && c.getCarReturnDate() == null\n            && c.getStartDate().isAfter(LocalDate.now());\n}",
+    "start": 393,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   },
+   {
+    "lang": "java",
+    "code": "public boolean canRegisterReturn(Contract c) {\n    return c.getCanceledAt() == null\n            && c.getCarReturnDate() == null\n            && !c.getStartDate().isAfter(LocalDate.now());\n}",
+    "start": 400,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   }
+  ]
+ },
+ "p20": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "@Transactional\npublic void createContract (Contract contract) {\n    validateRequiredIds(contract);\n    validateStartDate(contract);\n    validatePeriod(contract);\n    validateCarAvailability(contract);\n\n    //Calculates monthly price with discount. (3 months = 0%, 6 months = 5%, 12 months = 10%)\n    contract.setMonthlyPrice(calculateMonthlyPrice(contract.getCarId()).multiply(rateDiscount(contract)));\n\n    try {\n        contractRepo.saveContract(contract);\n    } catch (DataIntegrityViolationException e) {\n        throw new ContractException(\"Check the customer, car, location and contract details.\", e);\n    }\n    //The contract-status will only change if the contract is starting within 4 months.\n    if (contract.getStartDate().isBefore(LocalDate.now().plusMonths(contract.getRentedWithinMonths()))) {\n        carService.changeStatus(contract.getCarId(), CarStatus.RENTED);\n    }\n}",
+    "start": 37,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   }
+  ]
+ },
+ "p21": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public List<Contract> findContractsOrderedByStatus() {\n    List<Contract> contracts = new ArrayList<>(findAllContracts());\n    contracts.sort(Comparator.comparingInt(this::contractStatusOrder));\n\n    return contracts;\n}",
+    "start": 124,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   },
+   {
+    "lang": "java",
+    "code": "public int contractStatusOrder(Contract contract) {\n    if (contract.getCanceledAt() != null) {\n        return 3;\n    }\n    if (contract.getCarReturnDate() != null) {\n        return 2;\n    }\n    return 1;\n}",
+    "start": 136,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   }
+  ]
+ },
+ "p22": {
+  "caption": "CarService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public void removeCar(int carId) {\n    if (CarStatus.RENTED.name().equals(getCurrentStatus(carId))) {\n        throw new CarException(\"This car is currently rented.\");\n    }\n\n    changeStatus(carId, CarStatus.DISCHARGED);\n}",
+    "start": 82,
+    "fields": [
+     "carRepo"
+    ]
+   }
+  ]
+ },
+ "p23": {
+  "caption": "CustomerService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public void archiveCustomer(Customer customer) {\n    if (contractRepo.hasContractsForCustomer(customer.getId())) {\n        throw new CustomerException(\"This customer has a contract and cannot be archived.\");\n    }\n\n    customer.setFirstName(\"DELETED\");\n    customer.setLastName(\"DELETED\");\n    customer.setEmail(\"DELETED@\" + customer.getId());\n    customer.setPhoneNumber(\"DELETED\");\n    customer.setStreetAddress(\"\");\n\n    customerRepo.update(customer);\n}",
+    "start": 104,
+    "fields": [
+     "customerRepo",
+     "zipCodeService",
+     "contractRepo"
+    ]
+   }
+  ]
+ },
+ "p24": {
+  "caption": "UserService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public User login(String username, String password) {\n    User user = userRepo.findByUsername(username);\n    if (user != null && user.isActive() && encoder.matches(password, user.getPasswordHash())) {\n        return user;\n    }\n    return null;\n}",
+    "start": 31,
+    "fields": [
+     "userRepo"
+    ]
+   }
+  ]
+ },
+ "p25": {
+  "caption": "UserService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();",
+    "start": 16,
+    "fields": [
+     "userRepo"
+    ]
+   },
+   {
+    "lang": "java",
+    "code": "public String hashPassword(String rawpassword) {\n    return encoder.encode(rawpassword);\n}",
+    "start": 24,
+    "fields": [
+     "userRepo"
+    ]
+   }
+  ]
+ },
+ "p26": {
+  "caption": "Contract.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public LocalDate getContractEndDate() {\n    return startDate.plusMonths(period);\n}",
+    "start": 44,
+    "fields": [
+     "id",
+     "customerId",
+     "carId",
+     "locationId",
+     "userId",
+     "startDate",
+     "carReturnDate",
+     "returnMileage",
+     "canceledAt",
+     "period",
+     "monthlyPrice",
+     "rentedWithinMonths"
+    ]
+   },
+   {
+    "lang": "java",
+    "code": "// Active = started, not canceled and not returned.\n// Ansvarlige: GC, MJ\npublic boolean isActive() {\n    LocalDate today = LocalDate.now();\n    return !startDate.isAfter(today)\n            && canceledAt == null\n            && carReturnDate == null;\n}",
+    "start": 48,
+    "fields": [
+     "id",
+     "customerId",
+     "carId",
+     "locationId",
+     "userId",
+     "startDate",
+     "carReturnDate",
+     "returnMileage",
+     "canceledAt",
+     "period",
+     "monthlyPrice",
+     "rentedWithinMonths"
+    ]
+   }
+  ]
+ },
+ "p27": {
+  "caption": "StatisticsService.java · CarRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public int getCarCountPerStatus(CarStatus status) {\n    return carRepo.countCarsByStatus(status.name());\n}",
+    "start": 33,
+    "fields": [
+     "carRepo",
+     "contractRepo",
+     "contractService"
+    ]
+   },
+   {
+    "lang": "java",
+    "code": "public int countCarsByStatus(String status) {\n    String sql = \"\"\"\n            SELECT COUNT(*)\n            FROM car\n            JOIN car_status_log AS current_status ON current_status.car_id = car.id\n            WHERE current_status.status = ?\n              AND current_status.id = (\n                  SELECT status_history.id\n                  FROM car_status_log AS status_history\n                  WHERE status_history.car_id = car.id\n                  ORDER BY status_history.changed_at DESC, status_history.id DESC\n                  LIMIT 1)\n            \"\"\";\n\n    Integer count = jdbcTemplate.queryForObject(sql, Integer.class, status);\n\n    if (count != null) {\n        return count;\n    } else {\n        return 0;\n    }\n}",
+    "start": 249,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p28": {
+  "caption": "CarRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public Car findById(int id) {\n    String sql = \"SELECT * FROM car WHERE id = ?\";\n    try {\n        return jdbcTemplate.queryForObject(sql, carRowMapper, id);\n    } catch (EmptyResultDataAccessException e) {\n        return null;\n    }\n}",
+    "start": 50,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p29": {
+  "caption": "CarRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "private final RowMapper<Car> carRowMapper = ((rs, rowNum) ->\n        new Car(rs.getInt(\"id\"),\n                rs.getString(\"vin\"),\n                rs.getString(\"trim_level\"),\n                rs.getInt(\"mileage\"),\n                rs.getBigDecimal(\"base_price\"),\n                rs.getBigDecimal(\"co2_emission\"),\n                rs.getString(\"license_plate\"),\n                rs.getInt(\"current_location_id\"),\n                rs.getString(\"brand\"),\n                rs.getString(\"model\"),\n                rs.getInt(\"year\")));",
+    "start": 17,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p30": {
+  "caption": "CarRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public Car findById(int id) {\n    String sql = \"SELECT * FROM car WHERE id = ?\";\n    try {\n        return jdbcTemplate.queryForObject(sql, carRowMapper, id);\n    } catch (EmptyResultDataAccessException e) {\n        return null;\n    }\n}",
+    "start": 50,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p31": {
+  "caption": "ContractRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "private final RowMapper<Contract> contractRowMapper = (rs, rowNum) ->\n        new Contract (rs.getInt(\"id\"),\n                rs.getInt(\"customer_id\"),\n                rs.getInt(\"car_id\"),\n                rs.getInt(\"location_id\"),\n                rs.getInt(\"user_id\"),\n                rs.getDate(\"start_date\").toLocalDate(),\n                rs.getObject(\"car_return_date\", LocalDate.class),\n                rs.getObject(\"return_mileage\", Integer.class),\n                rs.getObject(\"canceled_at\", LocalDateTime.class),\n                rs.getInt(\"period\"),\n                rs.getBigDecimal(\"monthly_price\"));",
+    "start": 21,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p32": {
+  "caption": "ContractRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public boolean hasContractsForCustomer(int customerId) {\n    String sql = \"\"\"\n                SELECT EXISTS (\n                SELECT 1\n                FROM contract\n                WHERE customer_id = ?\n                )\n            \"\"\";\n    return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, customerId));\n}",
+    "start": 135,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p33": {
+  "caption": "ContractRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public boolean hasOverlappingContract(int carId, int contractId,\n                                      LocalDate newStart, LocalDate newEnd) {\n    String sql = \"\"\"\n        SELECT EXISTS (\n            SELECT 1\n            FROM contract\n            WHERE car_id = ?\n              AND id <> ?\n              AND canceled_at IS NULL\n              AND car_return_date IS NULL\n              AND start_date < DATE_ADD(?, INTERVAL 1 MONTH)\n              AND DATE_ADD(start_date, INTERVAL period + 1 MONTH) > ?\n        )\n        \"\"\";\n    return Boolean.TRUE.equals(jdbcTemplate.queryForObject(\n            sql, Boolean.class, carId, contractId, newEnd, newStart));\n}",
+    "start": 183,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p34": {
+  "caption": "ContractRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public boolean hasOverlappingContract(int carId, int contractId,\n                                      LocalDate newStart, LocalDate newEnd) {\n    String sql = \"\"\"\n        SELECT EXISTS (\n            SELECT 1\n            FROM contract\n            WHERE car_id = ?\n              AND id <> ?\n              AND canceled_at IS NULL\n              AND car_return_date IS NULL\n              AND start_date < DATE_ADD(?, INTERVAL 1 MONTH)\n              AND DATE_ADD(start_date, INTERVAL period + 1 MONTH) > ?\n        )\n        \"\"\";\n    return Boolean.TRUE.equals(jdbcTemplate.queryForObject(\n            sql, Boolean.class, carId, contractId, newEnd, newStart));\n}",
+    "start": 183,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p35": {
+  "caption": "DamageRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public int saveReport(DamageReport damageReport) {\n    String sql = \"INSERT INTO damage_report(contract_id, user_id, date) VALUES (?, ?, ?)\";\n    jdbcTemplate.update(sql,\n                damageReport.getContractId(),\n                damageReport.getUserId(),\n                damageReport.getReportDate());\n    return jdbcTemplate.queryForObject(\"SELECT LAST_INSERT_ID()\", Integer.class);\n}",
+    "start": 45,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p36": {
+  "caption": "CarRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public void saveCar(Car car) {\n    String sql = \"\"\"\n            INSERT INTO car (\n                vin, trim_level, mileage, base_price, co2_emission,\n                license_plate, current_location_id, brand, model, year\n            )\n            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\n            \"\"\";\n\n    jdbcTemplate.update(\n            sql,\n            car.getVin(),\n            car.getTrimLevel(),\n            car.getMileage(),\n            car.getBasePrice(),\n            car.getCo2Emission(),\n            car.getLicensePlate(),\n            car.getCurrentLocationId(),\n            car.getBrand(),\n            car.getModel(),\n            car.getYear()\n    );\n\n    // The VIN is unique, so it is used to find the id the database gave the new car.\n    Integer id = jdbcTemplate.queryForObject(\n            \"SELECT id FROM car WHERE vin = ?\",\n            Integer.class,\n            car.getVin()\n    );\n\n\n    car.setId(id);\n}",
+    "start": 116,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p37": {
+  "caption": "contract.html",
+  "parts": [
+   {
+    "lang": "html",
+    "code": "<form class=\"form form-grid\" th:object=\"${contract}\" th:action=\"@{/contract/updateContract}\"\n      method=\"post\" onsubmit=\"return confirm('Do you want to proceed?')\">\n  <h2 class=\"span-all\" th:text=\"'Edit contract: ' + ${contract.id}\">Edit contract</h2>\n\n  <input type=\"hidden\" th:field=\"*{id}\">\n  <div class=\"form-field\">\n    <span>Customer</span>\n    <span th:text=\"${customer.firstName + ' ' + customer.lastName}\"></span>\n  </div>\n  <div class=\"form-field\">\n    <label for=\"carId\">Car</label>\n    <select id=\"carId\" th:field=\"*{carId}\" required>\n      <option th:each=\"c : ${cars}\"\n              th:if=\"${c.id == contract.carId or c.status == 'AVAILABLE'}\"\n              th:value=\"${c.id}\"\n              th:text=\"${c.brand + ' ' + c.model + ' · ' + c.licensePlate}\"></option>",
+    "start": 125,
+    "fields": []
+   }
+  ]
+ },
+ "p38": {
+  "caption": "cars.html · contract.html",
+  "parts": [
+   {
+    "lang": "html",
+    "code": "<td><a th:href=\"@{/car/{id}/showCar(id=${car.id})}\" th:text=\"${car.licensePlate}\"></a></td>",
+    "start": 57,
+    "fields": []
+   },
+   {
+    "lang": "html",
+    "code": "<select id=\"carId\" th:field=\"*{carId}\" required>",
+    "start": 136,
+    "fields": []
+   }
+  ]
+ },
+ "p39": {
+  "caption": "customers.html",
+  "parts": [
+   {
+    "lang": "html",
+    "code": "<td><a th:href=\"@{/customer/{id}/showCustomer(id=${customer.id})}\" th:text=\"${customer.firstName}\"></a></td>",
+    "start": 48,
+    "fields": []
+   }
+  ]
+ },
+ "p40": {
+  "caption": "contract.html · fragments/header.html",
+  "parts": [
+   {
+    "lang": "html",
+    "code": "<div th:replace=\"~{fragments/header :: header}\"></div>",
+    "start": 12,
+    "fields": []
+   },
+   {
+    "lang": "html",
+    "code": "<div th:fragment=\"header\" class=\"header-sticky\">",
+    "start": 5,
+    "fields": []
+   }
+  ]
+ },
+ "p41": {
+  "caption": "contract.html",
+  "parts": [
+   {
+    "lang": "html",
+    "code": "<button class=\"btn\" type=\"button\" popovertarget=\"edit-contract\" th:if=\"${canEditContract}\">Edit contract</button>",
+    "start": 34,
+    "fields": []
+   },
+   {
+    "lang": "html",
+    "code": "<div id=\"edit-contract\" popover class=\"modal modal-sm\" th:if=\"${canEditContract}\">",
+    "start": 124,
+    "fields": []
+   }
+  ]
+ },
+ "p42": {
+  "caption": "createDB.sql · CarRepo.java",
+  "parts": [
+   {
+    "lang": "sql",
+    "code": "CREATE TABLE car_status_log\n(\n    id \t\t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    car_id            \tINT         \t\tNOT NULL,\n    changed_at        \tDATETIME    \t\tNOT NULL DEFAULT CURRENT_TIMESTAMP,\n    status        \t\tVARCHAR(30) \tNOT NULL,\n\n    CONSTRAINT fk_car_status_log_car FOREIGN KEY (car_id) REFERENCES car (id)\n\n);",
+    "start": 77,
+    "fields": []
+   },
+   {
+    "lang": "java",
+    "code": "public String findCurrentStatus(int carId) {\n    String sql = \"\"\"\n        SELECT status FROM car_status_log\n        WHERE car_id = ?\n        ORDER BY changed_at DESC, id DESC\n        LIMIT 1\n        \"\"\";\n    try {\n        return jdbcTemplate.queryForObject(sql, String.class, carId);\n    } catch (EmptyResultDataAccessException e) {\n        return null;\n    }\n}",
+    "start": 233,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p43": {
+  "caption": "CarRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public String findCurrentStatus(int carId) {\n    String sql = \"\"\"\n        SELECT status FROM car_status_log\n        WHERE car_id = ?\n        ORDER BY changed_at DESC, id DESC\n        LIMIT 1\n        \"\"\";\n    try {\n        return jdbcTemplate.queryForObject(sql, String.class, carId);\n    } catch (EmptyResultDataAccessException e) {\n        return null;\n    }\n}",
+    "start": 233,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p44": {
+  "caption": "createDB.sql",
+  "parts": [
+   {
+    "lang": "sql",
+    "code": "CREATE TABLE damage_report\n(\n    id \t\t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    contract_id    \tINT  \t\t\tNOT NULL UNIQUE,\n    user_id          \tINT  \t\t\tNOT NULL,\n    date     \t \tDATE \t\t\tNOT NULL,\n    finished BOOLEAN                NOT NULL DEFAULT FALSE,\n\n    FOREIGN KEY (contract_id) REFERENCES contract (id),\n    FOREIGN KEY (user_id) REFERENCES user (id)\n);",
+    "start": 117,
+    "fields": []
+   }
+  ]
+ },
+ "p45": {
+  "caption": "createDB.sql",
+  "parts": [
+   {
+    "lang": "sql",
+    "code": "CREATE TABLE zip_code\n(\n    id \t\t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    zip_code    \t\tCHAR(4)     \t\tNOT NULL UNIQUE,\n    city        \t\tVARCHAR(50) \tNOT NULL\n);",
+    "start": 17,
+    "fields": []
+   },
+   {
+    "lang": "sql",
+    "code": "CREATE TABLE customer\n(\n    id    \t\t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    first_name    \tVARCHAR(50)  \tNOT NULL,\n    last_name   \t\tVARCHAR(50)  \tNOT NULL,\n    email          \t\tVARCHAR(255) \tNOT NULL UNIQUE,\n    phone_number   \tVARCHAR(20)  \tNOT NULL,\n    street_address \tVARCHAR(255) \tNOT NULL,\n    zip_code_id    \tINT          \t\tNOT NULL,\n\n    CONSTRAINT fk_customer_zip_code\n        FOREIGN KEY (zip_code_id) REFERENCES zip_code (id)\n);",
+    "start": 35,
+    "fields": []
+   }
+  ]
+ },
+ "p46": {
+  "caption": "createDB.sql",
+  "parts": [
+   {
+    "lang": "sql",
+    "code": "CREATE TABLE contract\n(\n    id    \t\t\t        INT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    customer_id   \t        INT  \t\t\tNOT NULL,\n    car_id         \t\t    INT  \t\t\tNOT NULL,\n    location_id     \t    INT  \t\t\tNOT NULL,\n    user_id         \t    INT  \t\t\tNOT NULL,\n    start_date      \t    DATE \t\t\tNOT NULL,\n    car_return_date \t    DATE,\n    return_mileage \t        INT,\n    canceled_at     \t    DATETIME,\n    period\t \t            INT  \t\t\tNOT NULL,\n    monthly_price\t        DECIMAL(10,2)\tNOT NULL,\n\n    CONSTRAINT fk_contract_customer_id\n        FOREIGN KEY(customer_id) REFERENCES customer(id),\n    CONSTRAINT fk_contract_car_id\n        FOREIGN KEY(car_id) REFERENCES car(id),\n    CONSTRAINT fk_contract_location_id\n        FOREIGN KEY(location_id) REFERENCES location(id),\n    CONSTRAINT fk_contract_user_id\n        FOREIGN KEY(user_id) REFERENCES user(id),\n    CONSTRAINT chk_contract_period\n        CHECK(period = 3 OR period = 6 OR period = 12),\n    CONSTRAINT chk_contract_monthly_price\n        CHECK(monthly_price >= 0)\n\n);",
+    "start": 88,
+    "fields": []
+   }
+  ]
+ },
+ "p47": {
+  "caption": "createDB.sql · ContractService.java",
+  "parts": [
+   {
+    "lang": "sql",
+    "code": "CONSTRAINT chk_contract_period\n    CHECK(period = 3 OR period = 6 OR period = 12),",
+    "start": 110,
+    "fields": []
+   },
+   {
+    "lang": "java",
+    "code": "private void validatePeriod(Contract contract) {\n    if (contract.getPeriod() != 3\n            && contract.getPeriod() != 6\n            && contract.getPeriod() != 12) {\n        throw new ContractException(\"Period must be 3, 6 or 12 months\");\n    }\n}",
+    "start": 82,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   }
+  ]
+ },
+ "p48": {
+  "caption": "createDB.sql",
+  "parts": [
+   {
+    "lang": "sql",
+    "code": "CREATE TABLE car\n(\n    id              \t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    vin \t\t\t        VARCHAR(17) \tNOT NULL UNIQUE,\n    trim_level          \tVARCHAR(50)    \tNOT NULL,\n    mileage \t\t        INT        \t    NOT NULL,\n    base_price          \tDECIMAL(10, 2) \tNOT NULL,\n    co2_emission     \t    DECIMAL(5, 1)\tNOT NULL,\n    license_plate      \t    VARCHAR(7)  \tNOT NULL UNIQUE,\n    current_location_id\t    INT          \tNOT NULL,\n    brand           \t\tVARCHAR(50)    \tNOT NULL,\n    model           \t    VARCHAR(50)    \tNOT NULL,\n    year            \t\tYEAR          \tNOT NULL,\n\n\n    CONSTRAINT fk_car_current_location_id\n        FOREIGN KEY (current_location_id) REFERENCES location (id),\n    CONSTRAINT chk_car_base_price\n        CHECK (base_price > 0),\n    CONSTRAINT chk_car_mileage\n        CHECK (mileage >= 0),\n    CONSTRAINT chk_car_co2_emission\n        CHECK (co2_emission >= 0),\n    CONSTRAINT chk_car_vin\n        CHECK (CHAR_LENGTH(vin) = 17)\n\n);",
+    "start": 49,
+    "fields": []
+   }
+  ]
+ },
+ "p49": {
+  "caption": "createDB.sql · UserRepo.java",
+  "parts": [
+   {
+    "lang": "sql",
+    "code": "CREATE TABLE user\n(\n    id       \t\tINT \t\t\tAUTO_INCREMENT PRIMARY KEY,\n    first_name    \tVARCHAR(50) \tNOT NULL,\n    last_name     \tVARCHAR(50) \tNOT NULL,\n    username      \tVARCHAR(50)\tNOT NULL UNIQUE,\n    password_hash \tVARCHAR(255) \tNOT NULL,\n    role\t\t\tVARCHAR(30) \tNOT NULL,\n    active          BOOLEAN         NOT NULL DEFAULT TRUE\n);",
+    "start": 6,
+    "fields": []
+   },
+   {
+    "lang": "java",
+    "code": "Role.valueOf(rs.getString(\"role\")));",
+    "start": 21,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p50": {
+  "caption": "ContractServiceTest.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "@Test\nvoid shouldRejectUnavailableCar() {\n    Contract contract = validContract();\n    when(contractRepo.hasOverlappingContract(contract.getCarId(), contract.getId(),\n            contract.getStartDate(), contract.getContractEndDate())).thenReturn(true);\n\n    assertRejected(contract, \"The car is not available in this period\");\n\n    verify(contractRepo, never()).saveContract(contract);\n    verify(carService, never()).changeStatus(contract.getCarId(), CarStatus.RENTED);\n}",
+    "start": 65,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService",
+     "contractService"
+    ]
+   }
+  ]
+ }
+}

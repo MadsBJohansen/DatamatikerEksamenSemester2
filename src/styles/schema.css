@@ -1,0 +1,27 @@
+.schema h2{margin-bottom:4px}
+.schema .sub{font-size:13px;color:var(--muted-color);margin:0 0 16px}
+.erdwrap{overflow-x:auto;padding-bottom:6px}
+.erd{position:relative;display:grid;grid-template-columns:repeat(4,minmax(225px,1fr));column-gap:clamp(56px,6vw,110px);row-gap:56px;align-items:start;min-width:1080px;padding:6px}
+.erd>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.erd .rel{stroke:var(--muted-color);stroke-width:1.5;fill:none}
+.erd .hit{stroke:transparent;stroke-width:12;fill:none;pointer-events:stroke}
+.erd .hit:hover+.rel,.erd g:hover .rel{stroke:var(--primary-color);stroke-width:2.5}
+.erd .dotc{fill:#fff}
+.t{position:relative;z-index:1;background:var(--surface-color);border:1px solid var(--border-color);border-radius:8px;overflow:hidden;font-size:13px;box-shadow:0 1px 2px rgb(0 0 0 / 5%)}
+.t .tn{display:flex;justify-content:space-between;width:100%;text-align:left;background:#f7f8f9;color:var(--text-color);border:0;border-bottom:1px solid var(--border-color);padding:8px 12px;font-weight:700;cursor:pointer;min-height:36px;font-family:inherit}
+.t .tn span{font-weight:400;color:var(--muted-color)}
+.t .tn:hover{color:var(--primary-color)}
+.t .c{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;padding:4px 12px;border-top:1px solid var(--divider-color);cursor:pointer}
+.t .c:first-of-type{border-top:0}
+.t .c:hover{background:var(--hover-color)}
+.t .c span:last-child{color:var(--muted-color);margin-left:auto}
+.legend{position:relative;z-index:1;font-family:system-ui,sans-serif;font-size:13px;color:var(--muted-color);align-self:center}
+.legend b{display:block;color:var(--text-color);margin-bottom:6px}
+.legend div{display:flex;align-items:center;gap:10px;min-height:28px}
+.legend svg{flex:none;overflow:visible}
+.pk{color:var(--primary-color);font-weight:700}.fk{color:var(--warning-color);font-weight:700}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 24px;margin-top:16px;border-top:1px solid var(--divider-color);padding-top:6px}
+.notes details{font-size:13px;color:var(--muted-color)}
+.notes summary{cursor:pointer;color:var(--text-color);font-weight:600;min-height:36px;display:flex;align-items:center}
+.notes pre{background:#fbfbfc;border:1px solid var(--border-color);border-radius:6px;padding:10px;overflow:auto;max-height:360px;font-size:12px;color:var(--text-color)}
+.notes ul{padding-left:18px;margin:6px 0}

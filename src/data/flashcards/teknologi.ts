@@ -1,0 +1,38 @@
+import { deck } from './deck';
+
+// Teknologi 1 (5 ECTS) og rapportens kapitel 6 Teknologi.
+// Kilder: opgavebeskrivelsens krav til teknologi, slides om test/Maven og rapporten.
+export const TEKNOLOGI_CARDS = deck('tek', [
+  ['Database', 'Hvad er en relationel database?', 'Data i tabeller med rækker og kolonner, forbundet med nøgler. Man arbejder med den i SQL.'],
+  ['Database', 'Hvad er forskellen på DDL og DML?', 'DDL (Data Definition Language) definerer strukturen: CREATE, ALTER, DROP. DML (Data Manipulation Language) arbejder med data: INSERT, UPDATE, DELETE, SELECT.'],
+  ['Database', 'Hvilke scripts kræver opgaven, og hvor ligger jeres?', 'Et DDL-script og et DML-script. `createDB.sql` og `initData.sql` (plus `createUser.sql`) ligger i `resources/templates/SQLQueries`.'],
+  ['Database', 'Hvad er minimumskravet til databasen i opgaven?', 'En MySQL-database med mindst 4 tabeller. I har 9.'],
+  ['Database', 'Hvad gør `DROP DATABASE IF EXISTS` øverst i `createDB.sql`?', 'Sletter hele databasen, hvis den findes. En ny kørsel fjerner derfor også alt, der er registreret siden sidst.'],
+  ['Database', 'Hvorfor bestemmer fremmednøglerne rækkefølgen i `initData.sql`?', 'En række kan kun pege på en række, der allerede findes: først kontrakten, så skadesrapporten og til sidst skaderne.'],
+  ['Database', 'Hvad gør `AUTO_INCREMENT`?', 'MySQL giver hver ny række en unik primærnøgle, der tæller op.'],
+  ['Database', 'Hvad er constraints, og hvilke bruger I?', 'Regler i databasen: PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE (vin, license_plate, email, username) og CHECK (fx `period IN (3, 6, 12)`, `repair_cost > 0`).'],
+  ['Database', 'Hvorfor er CHECK på `repair_cost` nyttig, når servicen også tjekker prisen?', 'Databasen afviser også forkerte data, der indsættes direkte med SQL uden om applikationen.'],
+  ['Database', 'Hvorfor gemmes bilens status i `car_status_log` og ikke i `car`?', 'Hvert skift bliver en ny række med tidspunkt, så hele bilens historik bevares. Den nuværende status er den nyeste række.'],
+  ['Database', 'Hvorfor sorterer I statusloggen på `changed_at DESC, id DESC`?', 'Har to rækker samme tidspunkt, afgør det stigende id, hvilken der er nyest.'],
+  ['SQL', 'Hvad er forskellen på INNER JOIN og LEFT JOIN?', 'INNER JOIN giver kun rækker med match i begge tabeller. LEFT JOIN beholder alle rækker fra venstre tabel, med NULL hvor der ikke er match.'],
+  ['SQL', 'Hvad er forskellen på WHERE og HAVING?', 'WHERE filtrerer rækker før grupperingen. HAVING filtrerer grupper efter GROUP BY, fx `HAVING COUNT(*) > 1`.'],
+  ['SQL', 'Hvad er en subquery?', 'En SELECT inde i en anden forespørgsel, fx `WHERE base_price > (SELECT AVG(base_price) FROM car)`.'],
+  ['SQL', 'Hvorfor skal man skrive `IS NULL` og ikke `= NULL`?', 'NULL betyder ukendt, så `= NULL` er aldrig sand. `IS NULL` tester for den manglende værdi.'],
+  ['SQL', 'Hvad gør en transaktion?', 'Samler flere SQL-sætninger, så de enten alle gennemføres (COMMIT) eller alle rulles tilbage (ROLLBACK).'],
+  ['Spring Boot', 'Hvorfor valgte I Spring Boot?', 'Den indbyggede Tomcat-server gør, at applikationen kan startes direkte fra IntelliJ uden at installere en webserver.'],
+  ['Spring Boot', 'Hvad gør autokonfiguration i Spring Boot?', 'Spring Boot sætter Spring MVC, Thymeleaf og databaseforbindelsen op ud fra de afhængigheder, der står i Maven.'],
+  ['Spring Boot', 'Hvad står i `application.properties`?', 'Databaseforbindelsen: url (`jdbc:mysql://localhost:3306/projekt3_gruppe_4_db`), brugernavn F26A og password.'],
+  ['Spring Boot', 'Hvorfor ville I flytte databaseoplysningerne i produktion?', 'Adgangsoplysninger skal ligge uden for repositoryet, så færre kan se dem.'],
+  ['Maven', 'Hvad er Maven og `pom.xml`?', 'Et byggeværktøj, der henter projektets afhængigheder ud fra `pom.xml` og bygger, tester og pakker projektet.'],
+  ['Maven', 'Hvad betyder scope `test` på en afhængighed?', 'At den kun bruges til test, fx JUnit og Mockito, og ikke kommer med i den færdige applikation.'],
+  ['Maven', 'Nævn Mavens vigtigste build-faser.', 'clean, validate, compile, test, package, verify, install og deploy.'],
+  ['Opsætning', 'Hvordan starter man jeres system på en ny maskine?', 'Hent fra GitHub, åbn i IntelliJ med Java 25, kør `createUser.sql`, log ind som F26A, kør `createDB.sql` og `initData.sql`, start `Projekt3Gruppe4Application` og åbn localhost:8080.'],
+  ['Opsætning', 'Hvad kræver opgaven af login til eksaminator?', 'Hvis der er login, skal der være en demobruger med brugernavn demo og password demo, og der skal være relevante data til den.'],
+  ['Opsætning', 'Hvordan gemmes adgangskoder?', 'Som BCrypt-hash. Ved login hashes det indtastede og sammenlignes med `matches()`. En hash kan ikke dekrypteres.'],
+  ['Git og CI', 'Hvad er GitHub Actions brugt til hos jer?', 'Continuous Integration: udvalgte unit tests køres automatisk med Maven ved pull requests og push til main.'],
+  ['Git og CI', 'Hvad er en pull request?', 'En anmodning om at flette en branch ind i main, hvor koden kan gennemgås og testes, før den flettes.'],
+  ['Web', 'Hvad er forskellen på HTTP GET og POST?', 'GET henter data, og parametre står i URL\'en. POST sender data i requestens krop og bruges til ændringer.'],
+  ['Web', 'Hvad er en HTTP-session?', 'Serverens hukommelse om en bruger mellem requests, kendt via en cookie. Jeres login gemmer brugeren i `HttpSession`.'],
+  ['Web', 'Hvad er localhost, og hvilke porte bruger jeres system?', 'localhost er ens egen maskine. Applikationen kører på port 8080 og MySQL på port 3306.'],
+  ['Git og CI', 'Hvad er forskellen på commit, push og pull i Git?', 'Commit gemmer ændringer lokalt i historikken. Push sender dem til GitHub. Pull henter og fletter andres ændringer.'],
+]);

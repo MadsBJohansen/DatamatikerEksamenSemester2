@@ -1,0 +1,548 @@
+{
+ "p01": {
+  "caption": "LoginController.java",
+  "parts": [
+   {
+    "file": "LoginController.java",
+    "start": "@PostMapping(\"/login\")"
+   }
+  ]
+ },
+ "p02": {
+  "caption": "DamageController.java",
+  "parts": [
+   {
+    "file": "DamageController.java",
+    "start": "@GetMapping(\"/damage-reports\")"
+   }
+  ]
+ },
+ "p03": {
+  "caption": "ContractController.java",
+  "parts": [
+   {
+    "file": "ContractController.java",
+    "start": "@PostMapping(\"/contract/createContract\")"
+   }
+  ]
+ },
+ "p04": {
+  "caption": "CarController.java",
+  "parts": [
+   {
+    "file": "CarController.java",
+    "start": "@PostMapping(\"/car/editCar\")"
+   }
+  ]
+ },
+ "p05": {
+  "caption": "CarService.java · car.html",
+  "parts": [
+   {
+    "file": "CarService.java",
+    "start": "public int getMaxCarYear()",
+    "lines": 11
+   },
+   {
+    "file": "car.html",
+    "start": "<input id=\"year\" type=\"number\" th:field=\"*{year}\" th:max=\"${maxCarYear}\" required>",
+    "lines": 1
+   }
+  ]
+ },
+ "p06": {
+  "caption": "CarController.java",
+  "parts": [
+   {
+    "file": "CarController.java",
+    "start": "@GetMapping(\"/car/showCars\")"
+   }
+  ]
+ },
+ "p07": {
+  "caption": "CarController.java",
+  "parts": [
+   {
+    "file": "CarController.java",
+    "start": "@ExceptionHandler({",
+    "lines": 9
+   }
+  ]
+ },
+ "p08": {
+  "caption": "ContractController.java",
+  "parts": [
+   {
+    "file": "ContractController.java",
+    "start": "public class ContractController {",
+    "end": "}"
+   }
+  ]
+ },
+ "p09": {
+  "caption": "ContractController.java",
+  "parts": [
+   {
+    "file": "ContractController.java",
+    "start": "@PostMapping(\"/contract/createContract\")"
+   }
+  ]
+ },
+ "p10": {
+  "caption": "User.java",
+  "parts": [
+   {
+    "file": "User.java",
+    "start": "public boolean hasRole(Role... roles) {"
+   }
+  ]
+ },
+ "p11": {
+  "caption": "DamageController.java · DamageService.java",
+  "parts": [
+   {
+    "file": "DamageController.java",
+    "start": "@PostMapping(\"/damage-reports/{reportId}/finish\")"
+   },
+   {
+    "file": "DamageService.java",
+    "start": "public void finishReport(int reportId)"
+   }
+  ]
+ },
+ "p12": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "file": "ContractService.java",
+    "start": "@Transactional"
+   }
+  ]
+ },
+ "p13": {
+  "caption": "ContractException.java",
+  "parts": [
+   {
+    "file": "ContractException.java",
+    "start": "public class ContractException extends RuntimeException {"
+   }
+  ]
+ },
+ "p14": {
+  "caption": "ContractService.java · CarRepo.java",
+  "parts": [
+   {
+    "file": "ContractService.java",
+    "start": "private void validateCarAvailability(Contract contract) {"
+   },
+   {
+    "file": "CarRepo.java",
+    "start": "public void lockCar(int carId) {"
+   }
+  ]
+ },
+ "p15": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "file": "ContractService.java",
+    "start": "public BigDecimal calculateMonthlyPrice(int carId){"
+   },
+   {
+    "file": "ContractService.java",
+    "start": "public BigDecimal rateDiscount(Contract contract){"
+   }
+  ]
+ },
+ "p16": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "file": "ContractService.java",
+    "start": "public BigDecimal calculateMonthlyPrice(int carId){"
+   }
+  ]
+ },
+ "p17": {
+  "caption": "ContractServiceTest.java",
+  "parts": [
+   {
+    "file": "ContractServiceTest.java",
+    "start": "void shouldCreateAvailableContractWithCalculatedMonthlyPrice()",
+    "before": 1
+   }
+  ]
+ },
+ "p18": {
+  "caption": "Contract.java · ContractService.java",
+  "parts": [
+   {
+    "file": "Contract.java",
+    "start": "// The car gets the status RENTED when the contract starts within this many months.",
+    "lines": 2
+   },
+   {
+    "file": "ContractService.java",
+    "start": "private boolean startsWithinRentedWindow(Contract contract)"
+   }
+  ]
+ },
+ "p19": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "file": "ContractService.java",
+    "start": "public boolean canCancel(Contract c) {"
+   },
+   {
+    "file": "ContractService.java",
+    "start": "public boolean canRegisterReturn(Contract c) {"
+   }
+  ]
+ },
+ "p20": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "file": "ContractService.java",
+    "start": "@Transactional"
+   }
+  ]
+ },
+ "p21": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "file": "ContractService.java",
+    "start": "public List<Contract> findContractsOrderedByStatus() {"
+   },
+   {
+    "file": "ContractService.java",
+    "start": "public int contractStatusOrder(Contract contract) {"
+   }
+  ]
+ },
+ "p22": {
+  "caption": "CarService.java",
+  "parts": [
+   {
+    "file": "CarService.java",
+    "start": "public void removeCar(int carId) {"
+   }
+  ]
+ },
+ "p23": {
+  "caption": "CustomerService.java",
+  "parts": [
+   {
+    "file": "CustomerService.java",
+    "start": "public void archiveCustomer(Customer customer) {"
+   }
+  ]
+ },
+ "p24": {
+  "caption": "UserService.java",
+  "parts": [
+   {
+    "file": "UserService.java",
+    "start": "public User login(String username, String password) {"
+   }
+  ]
+ },
+ "p25": {
+  "caption": "UserService.java",
+  "parts": [
+   {
+    "file": "UserService.java",
+    "start": "private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();",
+    "lines": 1
+   },
+   {
+    "file": "UserService.java",
+    "start": "public String hashPassword(String rawpassword) {"
+   }
+  ]
+ },
+ "p26": {
+  "caption": "Contract.java",
+  "parts": [
+   {
+    "file": "Contract.java",
+    "start": "public LocalDate getContractEndDate()"
+   },
+   {
+    "file": "Contract.java",
+    "start": "// Active = started, not canceled and not returned.",
+    "end": "}"
+   }
+  ]
+ },
+ "p27": {
+  "caption": "StatisticsService.java · CarRepo.java",
+  "parts": [
+   {
+    "file": "StatisticsService.java",
+    "start": "public int getCarCountPerStatus(CarStatus status)"
+   },
+   {
+    "file": "CarRepo.java",
+    "start": "public int countCarsByStatus(String status)"
+   }
+  ]
+ },
+ "p28": {
+  "caption": "CarRepo.java",
+  "parts": [
+   {
+    "file": "CarRepo.java",
+    "start": "public Car findById(int id) {"
+   }
+  ]
+ },
+ "p29": {
+  "caption": "CarRepo.java",
+  "parts": [
+   {
+    "file": "CarRepo.java",
+    "start": "private final RowMapper<Car> carRowMapper = ((rs, rowNum) ->",
+    "lines": 12
+   }
+  ]
+ },
+ "p30": {
+  "caption": "CarRepo.java",
+  "parts": [
+   {
+    "file": "CarRepo.java",
+    "start": "public Car findById(int id) {"
+   }
+  ]
+ },
+ "p31": {
+  "caption": "ContractRepo.java",
+  "parts": [
+   {
+    "file": "ContractRepo.java",
+    "start": "private final RowMapper<Contract> contractRowMapper = (rs, rowNum) ->",
+    "lines": 12
+   }
+  ]
+ },
+ "p32": {
+  "caption": "ContractRepo.java",
+  "parts": [
+   {
+    "file": "ContractRepo.java",
+    "start": "public boolean hasContractsForCustomer(int customerId) {"
+   }
+  ]
+ },
+ "p33": {
+  "caption": "ContractRepo.java",
+  "parts": [
+   {
+    "file": "ContractRepo.java",
+    "start": "public boolean hasOverlappingContract(int carId, int contractId,"
+   }
+  ]
+ },
+ "p34": {
+  "caption": "ContractRepo.java",
+  "parts": [
+   {
+    "file": "ContractRepo.java",
+    "start": "public boolean hasOverlappingContract(int carId, int contractId,"
+   }
+  ]
+ },
+ "p35": {
+  "caption": "DamageRepo.java",
+  "parts": [
+   {
+    "file": "DamageRepo.java",
+    "start": "public int saveReport(DamageReport damageReport) {"
+   }
+  ]
+ },
+ "p36": {
+  "caption": "CarRepo.java",
+  "parts": [
+   {
+    "file": "CarRepo.java",
+    "start": "public void saveCar(Car car) {"
+   }
+  ]
+ },
+ "p37": {
+  "caption": "contract.html",
+  "parts": [
+   {
+    "file": "contract.html",
+    "start": "<form class=\"form form-grid\" th:object=\"${contract}\" th:action=\"@{/contract/updateContract}\"",
+    "lines": 16
+   }
+  ]
+ },
+ "p38": {
+  "caption": "cars.html · contract.html",
+  "parts": [
+   {
+    "file": "cars.html",
+    "start": "<td><a th:href=\"@{/car/{id}/showCar(id=${car.id})}\" th:text=\"${car.licensePlate}\"></a></td>",
+    "lines": 1
+   },
+   {
+    "file": "contract.html",
+    "start": "<select id=\"carId\" th:field=\"*{carId}\" required>",
+    "lines": 1
+   }
+  ]
+ },
+ "p39": {
+  "caption": "customers.html",
+  "parts": [
+   {
+    "file": "customers.html",
+    "start": "<td><a th:href=\"@{/customer/{id}/showCustomer(id=${customer.id})}\" th:text=\"${customer.firstName}\"></a></td>",
+    "lines": 1
+   }
+  ]
+ },
+ "p40": {
+  "caption": "contract.html · fragments/header.html",
+  "parts": [
+   {
+    "file": "contract.html",
+    "start": "<div th:replace=\"~{fragments/header :: header}\"></div>",
+    "lines": 1
+   },
+   {
+    "file": "fragments/header.html",
+    "start": "<div th:fragment=\"header\"",
+    "lines": 1
+   }
+  ]
+ },
+ "p41": {
+  "caption": "contract.html",
+  "parts": [
+   {
+    "file": "contract.html",
+    "start": "<button class=\"btn\" type=\"button\" popovertarget=\"edit-contract\" th:if=\"${canEditContract}\">Edit contract</button>",
+    "lines": 1
+   },
+   {
+    "file": "contract.html",
+    "start": "<div id=\"edit-contract\" popover class=\"modal modal-sm\" th:if=\"${canEditContract}\">",
+    "lines": 1
+   }
+  ]
+ },
+ "p42": {
+  "caption": "createDB.sql · CarRepo.java",
+  "parts": [
+   {
+    "file": "createDB.sql",
+    "start": "CREATE TABLE car_status_log",
+    "end": ");"
+   },
+   {
+    "file": "CarRepo.java",
+    "start": "public String findCurrentStatus(int carId) {"
+   }
+  ]
+ },
+ "p43": {
+  "caption": "CarRepo.java",
+  "parts": [
+   {
+    "file": "CarRepo.java",
+    "start": "public String findCurrentStatus(int carId) {"
+   }
+  ]
+ },
+ "p44": {
+  "caption": "createDB.sql",
+  "parts": [
+   {
+    "file": "createDB.sql",
+    "start": "CREATE TABLE damage_report",
+    "end": ");"
+   }
+  ]
+ },
+ "p45": {
+  "caption": "createDB.sql",
+  "parts": [
+   {
+    "file": "createDB.sql",
+    "start": "CREATE TABLE zip_code",
+    "end": ");"
+   },
+   {
+    "file": "createDB.sql",
+    "start": "CREATE TABLE customer",
+    "end": ");"
+   }
+  ]
+ },
+ "p46": {
+  "caption": "createDB.sql",
+  "parts": [
+   {
+    "file": "createDB.sql",
+    "start": "CREATE TABLE contract",
+    "end": ");"
+   }
+  ]
+ },
+ "p47": {
+  "caption": "createDB.sql · ContractService.java",
+  "parts": [
+   {
+    "file": "createDB.sql",
+    "start": "CONSTRAINT chk_contract_period",
+    "lines": 2
+   },
+   {
+    "file": "ContractService.java",
+    "start": "private void validatePeriod(Contract contract) {"
+   }
+  ]
+ },
+ "p48": {
+  "caption": "createDB.sql",
+  "parts": [
+   {
+    "file": "createDB.sql",
+    "start": "CREATE TABLE car",
+    "end": ");"
+   }
+  ]
+ },
+ "p49": {
+  "caption": "createDB.sql · UserRepo.java",
+  "parts": [
+   {
+    "file": "createDB.sql",
+    "start": "CREATE TABLE user",
+    "end": ");"
+   },
+   {
+    "file": "UserRepo.java",
+    "start": "Role.valueOf(rs.getString(\"role\")));",
+    "lines": 1
+   }
+  ]
+ },
+ "p50": {
+  "caption": "ContractServiceTest.java",
+  "parts": [
+   {
+    "file": "ContractServiceTest.java",
+    "start": "void shouldRejectUnavailableCar()",
+    "before": 1
+   }
+  ]
+ }
+}
