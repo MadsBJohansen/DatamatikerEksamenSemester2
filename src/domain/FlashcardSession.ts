@@ -1,4 +1,4 @@
-import type { FlashProgress } from '../app/ProgressStore';
+import type { FlashProgress } from './progress';
 import type { Flashcard, Subject, SubjectId } from './types';
 
 export const PRACTICE_FILTER = 'Øv';

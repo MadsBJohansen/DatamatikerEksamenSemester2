@@ -1,8 +1,7 @@
 import { FLASHCARDS, SUBJECTS, targetShare } from '../../data/flashcards';
-import { SemanticScorer } from '../../ai/SemanticScorer';
-import { AnswerScorer, withMeaning } from '../../domain/AnswerScorer';
 import { FlashcardSession, PRACTICE_FILTER } from '../../domain/FlashcardSession';
 import type { SubjectId } from '../../domain/types';
+import { AnswerPanel } from '../AnswerPanel';
 import { esc, fmt, mount } from '../dom';
 import template from './flashcard-view.html?raw';
 import type { View, ViewContext } from './View';
@@ -21,9 +20,7 @@ export class FlashcardView implements View {
 
   private readonly ref;
   private readonly session: FlashcardSession;
-  private readonly scorer = new AnswerScorer(FLASHCARDS);
-  private readonly semantic = new SemanticScorer(FLASHCARDS);
-  private aiStarted = false;
+  private readonly answer: AnswerPanel;
 
   constructor(host: HTMLElement, private readonly ctx: ViewContext) {
     this.session = new FlashcardSession(FLASHCARDS, SUBJECTS, ctx.store.state.flash);
@@ -44,18 +41,12 @@ export class FlashcardView implements View {
       this.update();
     };
     this.ref('card').onclick = () => this.flip();
-    const answer = this.ref<HTMLTextAreaElement>('answer');
-    this.ref('answerForm').onsubmit = ev => { ev.preventDefault(); void this.check(); };
-    answer.addEventListener('keydown', ev => {
-      if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); void this.check(); }
+    const progress = ctx.store.state.flash;
+    this.answer = new AnswerPanel(this.ref('answerHost'), {
+      cards: FLASHCARDS,
+      ai: { get: () => progress.ai, set: on => { progress.ai = on; ctx.store.save(); } },
+      onJudged: right => this.suggest(right),
     });
-    this.ref('ai').onclick = ev => {
-      if (!(ev.target as HTMLElement).closest('button')) return;
-      ctx.store.state.flash.ai = !ctx.store.state.flash.ai;
-      ctx.store.save();
-      if (ctx.store.state.flash.ai) void this.startAi();
-      else this.renderAi();
-    };
     this.ref('yes').onclick = () => this.rate(true);
     this.ref('no').onclick = () => this.rate(false);
     this.ref('next').onclick = () => { if (s.finished) s.restart(); else s.next(); this.update(); };
@@ -75,11 +66,7 @@ export class FlashcardView implements View {
     this.renderSubjects();
     this.renderActions();
     this.renderLine();
-    if (!this.aiStarted) {
-      this.aiStarted = true;
-      if (this.aiOn) void this.startAi();
-      else this.renderAi();
-    }
+    this.answer.show(card, !s.flipped);
     const prev = this.ref<HTMLButtonElement>('prev'), next = this.ref('next');
     if (!card) {
       const list = s.list;
@@ -90,7 +77,6 @@ export class FlashcardView implements View {
       this.ref('back').hidden = true;
       this.ref('hint').textContent = s.practiceCount ? 'Vælg "Øv dem jeg ikke kunne" for at tage dem igen.' : '';
       this.ref('yes').hidden = this.ref('no').hidden = true;
-      this.ref('answerForm').hidden = this.ref('ai').hidden = this.ref('score').hidden = true;
       prev.disabled = false;
       next.textContent = 'Start forfra';
       return;
@@ -100,8 +86,6 @@ export class FlashcardView implements View {
     const filter = s.filter === PRACTICE_FILTER ? 'dem du ikke kunne' : s.filter;
     this.ref('count').textContent = `Kort ${s.position + 1} af ${s.list.length}${filter ? ' i ' + filter : ''}${mark === 1 ? ' · kunne' : mark === 0 ? ' · kunne ikke' : ''}`;
     this.ref('front').innerHTML = fmt(card.front);
-    this.ref('answerForm').hidden = this.ref('ai').hidden = false;
-    if (!s.flipped) { this.ref<HTMLTextAreaElement>('answer').value = ''; this.ref('score').hidden = true; }
     this.ref('back').innerHTML = fmt(card.back);
     this.renderFlip();
     prev.disabled = s.position === 0;
@@ -129,63 +113,12 @@ export class FlashcardView implements View {
     this.renderFlip();
   }
 
-  /** Vurderer det skrevne svar, vender kortet og foreslår Kunne / Kunne ikke. */
-  private async check(): Promise<void> {
-    const card = this.session.current, text = this.ref<HTMLTextAreaElement>('answer').value.trim();
-    if (!card || !text) return;
-    const words = this.scorer.score(card, text);
-    const check = this.ref<HTMLButtonElement>('check');
-    let r = words, meaning: number | null = null;
-    if (this.aiOn && this.semantic.ready && !check.disabled) {
-      check.disabled = true;
-      check.textContent = 'Vurderer …';
-      try {
-        meaning = this.scorer.addsNothing(card, text) ? 0 : await this.semantic.score(card, text);
-        r = withMeaning(words, meaning);
-      } catch (e) {
-        console.error(e);          // nøgleords-scoren gælder så alene
-      } finally {
-        check.disabled = false;
-        check.textContent = 'Tjek svar';
-      }
-      if (this.session.current !== card) return;   // man er gået videre imens
-    }
-    const label = { right: 'Rigtigt', partial: 'Delvist rigtigt', wrong: 'Forkert' }[r.verdict];
-    const list = (words: string[]) => words.map(w => `<span>${esc(w)}</span>`).join('');
-    const box = this.ref('score');
-    box.className = 'score ' + r.verdict;
-    box.hidden = false;
-    box.innerHTML = `<div class="score-head"><b>${r.percent} %</b> ${label}</div>`
-      + `<div class="meter"><i style="width:${r.percent}%"></i></div>`
-      + (r.hits.length ? `<p>Ramt: <span class="words hit">${list(r.hits)}</span></p>` : '')
-      + (r.misses.length && r.percent < 100 ? `<p>Mangler: <span class="words miss">${list(r.misses.slice(0, 8))}</span></p>` : '')
-      + `<p class="note">${meaning === null
-        ? 'Spillet sammenligner nøgleord og forstår ikke betydning.'
-        : `Betydning ${meaning} % · nøgleord ${words.percent} %. AI'en kan overse et "ikke" og små faktafejl.`} Læs svaret, og vælg selv Kunne eller Kunne ikke.</p>`;
+  /** Et svar er vurderet: vend kortet og foreslå Kunne / Kunne ikke. */
+  private suggest(right: boolean): void {
     if (!this.session.flipped) this.flip();
-    this.ref('yes').classList.toggle('suggested', r.verdict === 'right');
-    this.ref('no').classList.toggle('suggested', r.verdict !== 'right');
-    this.ref(r.verdict === 'right' ? 'yes' : 'no').focus();   // så 1/2 og Enter virker med det samme
-  }
-
-  private get aiOn(): boolean { return this.ctx.store.state.flash.ai; }
-
-  private async startAi(): Promise<void> {
-    this.renderAi('Henter AI-modellen … 0 %');
-    try {
-      await this.semantic.load(p => { if (this.aiOn) this.renderAi(p < 100 ? `Henter AI-modellen … ${Math.floor(p)} %` : 'Starter AI-modellen …'); });
-      this.renderAi();
-    } catch (e) {
-      console.error(e);
-      this.ctx.store.state.flash.ai = false;
-      this.renderAi('AI-modellen kunne ikke hentes. Tjek internettet. Nøgleord bruges imens.');
-    }
-  }
-
-  private renderAi(message = ''): void {
-    const on = this.aiOn;
-    this.ref('ai').innerHTML = `<button class="chip" type="button" aria-pressed="${on}">AI-vurdering: ${on ? 'til' : 'fra'}</button><span>${message
-      || (on ? 'Svaret vurderes også på betydning, ikke kun ord.' : 'Forstår også synonymer. Henter ca. 150 MB første gang og virker derefter offline.')}</span>`;
+    this.ref('yes').classList.toggle('suggested', right);
+    this.ref('no').classList.toggle('suggested', !right);
+    this.ref(right ? 'yes' : 'no').focus();   // så 1/2 og Enter virker med det samme
   }
 
   private rate(knew: boolean): void {

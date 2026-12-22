@@ -1,4 +1,4 @@
-import type { QuizProgress } from '../app/ProgressStore';
+import type { QuizProgress } from './progress';
 import type { QuizCategory, QuizQuestion } from './types';
 
 export const WRONG_FILTER = 'Forkerte';

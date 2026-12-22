@@ -1,36 +1,8 @@
-import type { SubjectId } from '../domain/types';
-
-export interface QuizProgress {
-  /** 1 = rigtigt, 0 = forkert, pr. spørgsmåls-id. */
-  answers: Record<string, 0 | 1>;
-  /** '' = alle, 'Forkerte' = kun forkert besvarede, ellers et emne. */
-  topic: string;
-  pos: number;
-}
-
-export interface FlashProgress {
-  subject: 'all' | SubjectId;
-  /** 1 = kunne, 0 = kunne ikke, pr. kort-id. */
-  marks: Record<string, 0 | 1>;
-  /** '' = alle, 'Øv' = kun dem jeg ikke kunne, ellers et emne. */
-  topic: string;
-  pos: number;
-  shuffled: boolean;
-  /** AI-vurdering af svar er slået til. */
-  ai: boolean;
-  seed: number;
-}
-
-export interface Progress {
-  view: string;
-  sql: { solved: string[]; drafts: Record<string, string>; current: string };
-  quiz: Record<string, QuizProgress>;
-  flash: FlashProgress;
-}
+import type { Progress, QuizProgress } from '../domain/progress';
 
 const KEY = 'bilabonnement-eksamenstraening-v1';
 
-export const emptyQuiz = (): QuizProgress => ({ answers: {}, topic: '', pos: 0 });
+const emptyQuiz = (): QuizProgress => ({ answers: {}, topic: '', pos: 0 });
 
 function fresh(): Progress {
   return {
