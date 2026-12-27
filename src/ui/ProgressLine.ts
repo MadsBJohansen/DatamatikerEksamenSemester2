@@ -23,7 +23,7 @@ export interface ProgressHandlers {
   stage?(key: string): void;
 }
 
-/** Proceslinjen øverst: emner med prikker, ens i alle faner, med pile når den kan scrolles. */
+/** Proceslinjen øverst: emner med prikker, ens i alle spil, med pile når den kan scrolles. */
 export class ProgressLine {
   private handlers: ProgressHandlers = { step: () => {} };
 

@@ -41,7 +41,6 @@ export class QuizSession {
 
   result(id: string): 0 | 1 | undefined { return this.progress.answers[id]; }
   get correctCount(): number { return Object.values(this.progress.answers).filter(a => a === 1).length; }
-  get answeredCount(): number { return Object.keys(this.progress.answers).length; }
   get wrongIds(): string[] { return this.ordered.filter(q => this.progress.answers[q.id] === 0).map(q => q.id); }
 
   options(q: QuizQuestion): AnswerOption[] {

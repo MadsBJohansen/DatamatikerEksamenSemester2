@@ -6,10 +6,10 @@ import { SYSTEMUDVIKLING_QUESTIONS } from './systemudvikling';
 import { TEKNOLOGI_QUESTIONS } from './teknologi';
 
 export const QUIZ_CATEGORIES: QuizCategory[] = [
-  { id: 'prog', name: 'Programmering', sign: '{ }', intro: 'Spørgsmål til jeres egen kode: controllere, services, repositories, Thymeleaf, databasen og CSS.', questions: PROGRAMMERING_QUESTIONS },
-  { id: 'su', name: 'Systemudvikling', sign: '1..*', intro: 'MVC, GRASP, Gestalt, Golden Rules, normalisering, UML, Scrum, krav og test.', questions: SYSTEMUDVIKLING_QUESTIONS },
-  { id: 'ito', name: 'IT og forretning', sign: 'S × K', intro: 'Feasibility study, interessentanalyse, risikoanalyse, SWOT, implementering og virksomhedssystemer.', questions: ITO_QUESTIONS },
-  { id: 'tek', name: 'Teknologi', sign: ':8080', intro: 'MySQL og scripts, Maven, Spring Boot, opsætning på target-maskinen, Git, CI og HTTP.', questions: TEKNOLOGI_QUESTIONS },
+  { id: 'prog', name: 'Programmering', blurb: 'Quiz om jeres egen kode', questions: PROGRAMMERING_QUESTIONS },
+  { id: 'su', name: 'Systemudvikling', blurb: 'Quiz om UML, GRASP, Scrum og test', questions: SYSTEMUDVIKLING_QUESTIONS },
+  { id: 'ito', name: 'IT og forretning', blurb: 'Quiz om SWOT, risici og interessenter', questions: ITO_QUESTIONS },
+  { id: 'tek', name: 'Teknologi', blurb: 'Quiz om MySQL, Maven, Git og HTTP', questions: TEKNOLOGI_QUESTIONS },
 ];
 
 /** Kodeudsnit fra repoet pr. spørgsmåls-id (genereres af `npm run sync`). */

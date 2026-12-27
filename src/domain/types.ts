@@ -35,9 +35,8 @@ export interface QuizQuestion {
 export interface QuizCategory {
   id: string;
   name: string;
-  intro: string;
-  /** Kort tegn på startsiden, fx "{ }". */
-  sign: string;
+  /** Én linje til startsiden. */
+  blurb: string;
   questions: QuizQuestion[];
 }
 

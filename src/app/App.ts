@@ -1,7 +1,7 @@
 import type { SqlJsStatic } from 'sql.js';
 import { QUIZ_CATEGORIES } from '../data/quiz';
 import { SCHEMA_SQL, TrainingDatabase } from '../db/TrainingDatabase';
-import { byId, esc } from '../ui/dom';
+import { byId, verdict } from '../ui/dom';
 import { ProgressLine } from '../ui/ProgressLine';
 import { SchemaPanel } from '../ui/SchemaPanel';
 import { ThemeToggle } from '../ui/ThemeToggle';
@@ -25,18 +25,13 @@ export class App {
     const host = byId('views');
     const sql = new SqlView(host, ctx), flash = new FlashcardView(host, ctx), sandbox = new SandboxView(host, ctx);
     const quizzes = QUIZ_CATEGORIES.map(c => new QuizView(host, c, ctx));
-    const home = new HomeView(host, [{ name: 'Øvelser', games: [sql, flash, sandbox] }, { name: 'Quiz', games: quizzes }],
-      () => store.state.view, id => this.open(id));
-    // Fanernes rækkefølge. Sandkassen ligger helt til højre.
-    this.views = [home, sql, ...quizzes, flash, sandbox];
+    const games = [sql, flash, ...quizzes, sandbox];   // rækkefølgen på startsiden
+    const home = new HomeView(host, games, () => store.state.view, id => this.open(id));
+    this.views = [home, ...games];
     new ThemeToggle(byId('theme'), { get: () => store.state.theme, set: theme => { store.state.theme = theme; store.save(); } });
-    byId('home').onclick = () => this.open(home.id);
+    byId('home').onclick = byId('back').onclick = () => this.open(home.id);
     this.schema = new SchemaPanel(byId('schema'), text => this.active.insert?.(text));
     byId('ddl').textContent = SCHEMA_SQL;
-    byId('tabs').onclick = ev => {
-      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-view]');
-      if (b) this.open(b.dataset.view!);
-    };
     document.addEventListener('keydown', ev => {
       if ((ev.target as HTMLElement).closest('textarea, input, select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       this.active.onKey?.(ev);
@@ -48,23 +43,23 @@ export class App {
   open(id: string): void {
     this.active = this.views.find(v => v.id === id) ?? this.views[0];
     const isHome = this.active === this.views[0];
-    if (!isHome) this.store.state.view = this.active.id;
-    byId('nav').hidden = isHome;      // startsiden viser selv alle spil
+    byId('gameHeader').hidden = isHome;
     for (const v of this.views) v.root.hidden = v !== this.active;
     const line = byId('listwrap');
     line.hidden = !this.active.usesProgressLine;
     byId('schemaPanel').hidden = !this.active.showsSchema;
-    byId('pageTitle').textContent = this.active.title;
-    byId('pageIntro').innerHTML = this.active.intro;
+    byId('pageTitle').textContent = this.active.name;
     byId('list').scrollLeft = 0;
     this.active.show();
-    this.store.save();
+    if (!isHome) {   // startsiden ændrer intet, så en mislykket indlæsning kan ikke overskrive gemt fremskridt
+      this.store.state.view = this.active.id;
+      this.store.save();
+    }
     this.renderChrome();
-    byId('tabs').querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     scrollTo(0, 0);
   }
 
-  /** sql.js er klar: giv det til fanerne og tegn ERD'et. */
+  /** sql.js er klar: giv det til spillene og tegn ERD'et. */
   ready(sql: SqlJsStatic): void {
     for (const v of this.views) v.ready?.(sql);
     const db = TrainingDatabase.create(sql);
@@ -74,15 +69,11 @@ export class App {
   }
 
   failed(error: unknown): void {
-    byId('status').textContent = 'SQLite kunne ikke starte';
+    verdict(byId('error'), 'bad', 'SQLite kunne ikke starte', 'SQL-træner og Sandkasse virker ikke. Prøv at genindlæse siden.');
     console.error(error);
   }
 
   private renderChrome(): void {
-    byId('tabs').innerHTML = this.views.map(v => {
-      const p = v.progress();
-      return `<li><button data-view="${v.id}" aria-current="${v === this.active}">${esc(v.name)}${p ? ` <small>${p.done}/${p.total}</small>` : ''}</button></li>`;
-    }).join('');
     byId('status').textContent = this.active.status();
   }
 }

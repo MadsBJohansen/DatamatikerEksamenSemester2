@@ -11,10 +11,7 @@ import type { View, ViewContext } from './View';
 export class SqlView implements View {
   readonly id = 'sql';
   readonly name = 'SQL-træner';
-  readonly title = 'SQL-træner';
-  readonly sign = 'SELECT';
-  readonly blurb = `${EXERCISES.length} opgaver på jeres egen database. Du skriver SQL og får svaret rettet med det samme.`;
-  readonly intro = `Opgaver på jeres 9 tabeller fra <span class="mono">createDB.sql</span> med data fra <span class="mono">initData.sql</span> (${EXERCISES.length} opgaver).`;
+  readonly blurb = 'Skriv SQL på jeres egen database';
   readonly usesProgressLine = true;
   readonly showsSchema = true;
   readonly root: HTMLElement;
@@ -46,7 +43,7 @@ export class SqlView implements View {
   }
 
   progress() { return { done: this.solvedCount, total: EXERCISES.length }; }
-  status(): string { return this.grader ? `${this.solvedCount} / ${EXERCISES.length} løst` : 'Indlæser SQLite …'; }
+  status(): string { return this.grader ? `${this.solvedCount} af ${EXERCISES.length} løst` : 'Indlæser SQLite …'; }
 
   private get solvedCount(): number { return EXERCISES.filter(e => this.saved.solved.includes(e.id)).length; }
 

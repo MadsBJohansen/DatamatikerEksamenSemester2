@@ -1,23 +1,25 @@
 /* Alle farver ligger her. Mørkt tema er standard, lyst vælges med data-theme="light" på <html>.
    *-color er til tekst og streger, *-fill er til flader med hvid tekst på. */
 :root{color-scheme:dark;
+--glass-color:rgb(24 30 39 / 66%);--topbar-color:rgb(17 21 27 / 30%);--bg-filter:invert(1) brightness(1.7);
 --background-color:#11151b;--surface-color:#1a2028;--subtle-bg:#212832;--input-bg:#141920;--hover-color:#222b37;
---text-color:#e4e9f0;--muted-color:#9fb0c3;--dark-gray:#c6d0db;
+--text-color:#e4e9f0;--muted-color:#9fb0c3;
 --border-color:#2f3945;--input-border-color:#4a5866;--divider-color:#28313c;
 --primary-color:#7db0ff;--primary-fill:#2f6bc4;--primary-fill-hover:#3874cf;
 --success-color:#6fd694;--success-bg:#14301f;--success-border:#2a5c3c;--success-fill:#15803d;--success-fill-hover:#188f45;
 --info-color:#9cc3ff;--info-bg:#1b3050;--info-border:#31517f;
 --warning-color:#f2b98a;--warning-bg:#38281a;--warning-border:#6b4a2c;
---danger-color:#ff9f95;--danger-bg:#3d1f1f;--danger-border:#7a3733;--danger-fill:#b42318;--danger-fill-hover:#c92a1e;
---neutral-fill:#4a5666;--meter-bg:rgb(255 255 255 / 12%)}
-/* Samme rolige forretningssystem som Bilabonnement-appens style.css. */
+--danger-color:#ff9f95;--danger-fill:#b42318;--danger-fill-hover:#c92a1e;
+--neutral-fill:#4a5666;--code-bg:rgb(255 255 255 / 9%);--meter-bg:rgb(255 255 255 / 12%)}
+/* Samme farver som Bilabonnements style.css. */
 :root[data-theme=light]{color-scheme:light;
+--glass-color:rgb(255 255 255 / 60%);--topbar-color:rgb(255 255 255 / 20%);--bg-filter:none;
 --background-color:#f0f1f3;--surface-color:#fff;--subtle-bg:#f7f8f9;--input-bg:#fbfbfc;--hover-color:#f5f8fd;
---text-color:#1f2937;--muted-color:#556b82;--dark-gray:#374151;
+--text-color:#1f2937;--muted-color:#556b82;
 --border-color:#d5d9dd;--input-border-color:#c7ccd1;--divider-color:#e5e7eb;
 --primary-color:#2f6bc4;--primary-fill:#2f6bc4;--primary-fill-hover:#24549c;
 --success-color:#15803d;--success-bg:#dcfce7;--success-border:#a7dcb9;--success-fill:#15803d;--success-fill-hover:#116a32;
 --info-color:#1d4ed8;--info-bg:#dbeafe;--info-border:#b7cdf5;
 --warning-color:#7a3e0e;--warning-bg:#fdf1e7;--warning-border:#f0c9a4;
---danger-color:#b42318;--danger-bg:#fee2e2;--danger-border:#f3b4ae;--danger-fill:#b42318;--danger-fill-hover:#931c13;
---neutral-fill:#374151;--meter-bg:rgb(0 0 0 / 8%)}
+--danger-color:#b42318;--danger-fill:#b42318;--danger-fill-hover:#931c13;
+--neutral-fill:#556b82;--code-bg:rgb(31 41 55 / 7%);--meter-bg:rgb(0 0 0 / 8%)}

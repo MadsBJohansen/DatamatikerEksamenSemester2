@@ -2,7 +2,7 @@ import { CODE_SNIPPETS } from '../../data/quiz';
 import { QuizSession, WRONG_FILTER } from '../../domain/QuizSession';
 import type { QuizCategory, QuizQuestion } from '../../domain/types';
 import { codeBlock } from '../CodeHighlighter';
-import { esc, fmt, mount } from '../dom';
+import { fmt, mount } from '../dom';
 import template from './quiz-view.html?raw';
 import type { View, ViewContext } from './View';
 
@@ -10,10 +10,7 @@ import type { View, ViewContext } from './View';
 export class QuizView implements View {
   readonly id: string;
   readonly name: string;
-  readonly title: string;
-  readonly sign: string;
   readonly blurb: string;
-  readonly intro: string;
   readonly usesProgressLine = true;
   readonly showsSchema = false;
   readonly root: HTMLElement;
@@ -24,10 +21,7 @@ export class QuizView implements View {
   constructor(host: HTMLElement, category: QuizCategory, private readonly ctx: ViewContext) {
     this.id = category.id;
     this.name = category.name;
-    this.title = 'Quiz: ' + category.name;
-    this.sign = category.sign;
-    this.blurb = category.intro;
-    this.intro = esc(category.intro) + ' Tre svarmuligheder, ét rigtigt.';
+    this.blurb = category.blurb;
     this.session = new QuizSession(category, ctx.store.quiz(category.id));
     const m = mount(host, template);
     this.root = m.root;
@@ -49,7 +43,7 @@ export class QuizView implements View {
 
   progress() { return { done: this.session.correctCount, total: this.session.category.questions.length }; }
   status(): string {
-    return `${this.session.correctCount} rigtige af ${this.session.answeredCount} besvarede · ${this.session.category.questions.length} spørgsmål`;
+    return `${this.session.correctCount} af ${this.session.category.questions.length} rigtige`;
   }
 
   show(): void {
@@ -98,8 +92,10 @@ export class QuizView implements View {
   private reveal(q: QuizQuestion, picked: HTMLButtonElement | null): void {
     for (const b of this.ref('opts').querySelectorAll<HTMLButtonElement>('.opt')) {
       b.disabled = true;
-      if (b.dataset.correct === '1') b.classList.add('right');
-      else if (b === picked) b.classList.add('wrong');
+      const right = b.dataset.correct === '1';
+      if (!right && b !== picked) continue;
+      b.classList.add(right ? 'right' : 'wrong');
+      b.querySelector('.k')!.textContent = right ? '✓' : '✕';
     }
     const box = this.ref('explain');
     box.hidden = false;

@@ -11,10 +11,7 @@ const DRAFT = '__sandbox';
 export class SandboxView implements View {
   readonly id = 'sandbox';
   readonly name = 'Sandkasse';
-  readonly title = 'Sandkasse';
-  readonly sign = ';';
-  readonly blurb = 'Fri SQL på hele databasen. Prøv dig frem, og nulstil, når du vil.';
-  readonly intro = 'Fri SQL mod hele databasen. Ingen opgaver og intet tjek.';
+  readonly blurb = 'Fri SQL uden opgaver';
   readonly usesProgressLine = false;
   readonly showsSchema = true;
   readonly root: HTMLElement;

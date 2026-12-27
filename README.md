@@ -1,6 +1,6 @@
 # Bilabonnement Eksamenstræning
 
-Træningsspil til eksamensprojektet Bilabonnement (datamatiker, 2. semester, EK). Startsiden viser alle spil og hvor langt du er nået. Mørkt tema er standard, og du kan skifte til lyst øverst til højre.
+Træningsspil til eksamensprojektet Bilabonnement (datamatiker, 2. semester, EK). Du vælger et spil på startsiden, som også viser, hvor langt du er nået. Udseendet følger Bilabonnements hjemmeside: samme baggrund, topbjælke, paneler og knapper. Mørkt tema er standard, og du kan skifte til lyst øverst til højre.
 
 - **SQL-træner**: 46 opgaver, der rettes automatisk mod jeres egen `createDB.sql` og `initData.sql`
 - **Programmering**, **Systemudvikling**, **IT og forretning** og **Teknologi**: 176 quizspørgsmål med tre svarmuligheder. Kodespørgsmålene viser rigtige udsnit fra repoet.
@@ -31,7 +31,7 @@ Koden er delt i lag. Pilene viser, hvem der må bruge hvem.
 
 ```mermaid
 flowchart TD
-  app["app: App, ProgressStore"] --> ui["ui: faner og komponenter"]
+  app["app: App, ProgressStore"] --> ui["ui: startside, spil og komponenter"]
   ui --> ai["ai: AnswerJudge, SemanticScorer, LanguageModel"]
   ui --> db["db: database og retning af SQL"]
   ui --> data["data: spørgsmål, kort, SQL"]
@@ -42,7 +42,7 @@ flowchart TD
 
 - **domain** kender ingen andre lag og ingen HTML. Derfor kan reglerne testes uden en browser.
 - **Hver klasse har ét ansvar.** Et skrevet svar går fx gennem `AnswerPanel` (viser feltet), `AnswerJudge` (samler scoren), `AnswerScorer` (nøgleord), `SemanticScorer` (betydning) og `LanguageModel` (henter og kører modellen).
-- **Fanerne er ens udadtil.** De implementerer alle `View`, så `App` kan vise dem uden at kende dem.
+- **Spillene er ens udadtil.** De implementerer alle `View`, så `App` kan vise dem uden at kende dem.
 - `tests/architecture.test.ts` fejler, hvis et lag importerer fra et lag, det ikke må bruge.
 
 ## Hvor retter jeg hvad?
@@ -56,8 +56,9 @@ flowchart TD
 | ændre, hvornår et svar er rigtigt | `src/domain/AnswerScorer.ts` |
 | gøre AI'en strengere eller mildere | `meaningPercent` i `src/ai/SemanticScorer.ts` |
 | ændre udseendet | `src/styles/` (alle farver, mørkt og lyst tema, i `theme.css`) |
+| ændre baggrunden | `src/assets/bg.webp` (hjemmesidens `bg.jpg` i et mindre format) |
 | ændre startsiden | `src/ui/views/HomeView.ts` |
-| ændre HTML'en i en fane | `src/ui/views/<fane>-view.html` |
+| ændre HTML'en i et spil | `src/ui/views/<spil>-view.html` |
 | lave et nyt spil | ny klasse, der implementerer `View`, og tilføj den i `src/app/App.ts` |
 | gemme noget nyt mellem besøg | `src/domain/progress.ts` og `src/app/ProgressStore.ts` |
 

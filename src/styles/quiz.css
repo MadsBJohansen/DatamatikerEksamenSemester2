@@ -1,12 +1,11 @@
 .opts{display:grid;gap:10px;margin:18px 0 0}
-.opt{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;padding:14px 18px;border:1px solid var(--border-color);border-radius:10px;background:var(--surface-color);color:var(--text-color);font-size:16px;line-height:1.45;cursor:pointer}
+.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 18px;border:1px solid var(--border-color);border-radius:8px;background:var(--glass-color);color:var(--text-color);font-size:16px;line-height:1.45;cursor:pointer}
 .opt:hover:not(:disabled){border-color:var(--primary-color);background:var(--hover-color)}
 .opt:disabled{cursor:default}
-.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--background-color);font-weight:700;font-size:14px}
-.opt.right{border-color:var(--success-color);background:var(--success-bg)}
-.opt.right .k{background:var(--success-fill);color:#fff}
-.opt.wrong{border-color:var(--danger-color);background:var(--danger-bg)}
-.opt.wrong .k{background:var(--danger-fill);color:#fff}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--code-bg);font-weight:700;font-size:14px}
+.opt.right{border-color:var(--success-fill);background:var(--success-fill);color:#fff}
+.opt.wrong{border-color:var(--danger-fill);background:var(--danger-fill);color:#fff}
+.opt:is(.right,.wrong) :is(.k,code){background:rgb(0 0 0 / 18%)}
 .done{text-align:center;padding:24px 8px}
 .done b{display:block;font-size:32px;margin-bottom:4px}
 /* Kodeudsnit i IntelliJ New UI, "Dark" */

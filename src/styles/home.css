@@ -1,11 +1,14 @@
-.home{display:flex;flex-direction:column;gap:32px}
-.home h2{margin:0 8px 12px;font-size:15px;color:var(--muted-color);font-weight:600}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
-.game{position:relative;display:flex;flex-direction:column;gap:8px;padding:24px;border:1px solid var(--border-color);border-radius:12px;background:var(--surface-color);color:var(--text-color);text-align:left;cursor:pointer;transition:border-color .15s}
-.game:hover{border-color:var(--primary-color);background:var(--hover-color)}
-.game-sign{font-size:22px;line-height:1.2;color:var(--primary-color)}
-.game-name{font-size:20px;font-weight:700}
-.game-blurb{flex:1;font-size:14px;line-height:1.5;color:var(--muted-color)}
-.game-count{font-size:13px;color:var(--muted-color);font-variant-numeric:tabular-nums}
-.game .meter{width:100%;margin:8px 0 0}
-.game .badge{position:absolute;top:20px;right:20px}
+/* Startsiden: titlen direkte på baggrunden, spillene som en liste i et panel. */
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:32px 56px;align-items:center;min-height:calc(100vh - 110px)}
+.home h1{font-size:clamp(34px,4.2vw,52px);line-height:1.08;letter-spacing:-.02em}
+.home header{padding:0 8px}
+.home header p{margin:14px 0 26px;font-size:18px;color:var(--muted-color)}
+.home header .btn{padding:12px 28px;font-size:16px}
+.games{padding:6px 24px 18px}
+.game{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline;width:100%;padding:15px 0 0;border:0;background:none;color:var(--text-color);text-align:left;cursor:pointer}
+.game-name{font-size:21px;font-weight:700}
+.game:hover .game-name{color:var(--primary-color)}
+.game-count{font-size:15px;font-variant-numeric:tabular-nums}
+.game-blurb{grid-column:1/-1;font-size:14px;color:var(--muted-color)}
+.game .meter{grid-column:1/-1;height:3px;margin-top:10px}
+@media(max-width:820px){.home{grid-template-columns:minmax(0,1fr);align-content:start;gap:28px;min-height:0}.games{padding:4px 18px 16px}}

@@ -1,4 +1,4 @@
-import { FLASHCARDS, SUBJECTS, targetShare } from '../../data/flashcards';
+import { FLASHCARDS, SUBJECTS } from '../../data/flashcards';
 import { FlashcardSession, PRACTICE_FILTER } from '../../domain/FlashcardSession';
 import type { SubjectId } from '../../domain/types';
 import { AnswerPanel } from '../AnswerPanel';
@@ -6,16 +6,11 @@ import { esc, fmt, mount } from '../dom';
 import template from './flashcard-view.html?raw';
 import type { View, ViewContext } from './View';
 
-const pct = (x: number) => `${Math.round(x * 100)} %`;
-
 /** Flash cards til rapporten og pensum. Ét fag eller alle på én gang. */
 export class FlashcardView implements View {
   readonly id = 'flash';
   readonly name = 'Flash cards';
-  readonly title = 'Flash cards';
-  readonly sign = '?';
-  readonly blurb = `${FLASHCARDS.length} kort om rapporten og pensum. Vælg ét fag eller alle, og få dit svar vurderet.`;
-  readonly intro = 'Rapporten og pensum for 2. semester. Skriv dit svar og få det vurderet, eller vend kortet direkte. Sig ærligt, om du kunne svaret. Dem du ikke kunne, kan du øve igen.';
+  readonly blurb = 'Skriv svar, og få dem vurderet';
   readonly usesProgressLine = true;
   readonly showsSchema = false;
   readonly root: HTMLElement;
@@ -53,14 +48,11 @@ export class FlashcardView implements View {
     this.ref('no').onclick = () => this.rate(false);
     this.ref('next').onclick = () => { if (s.finished) s.restart(); else s.next(); this.update(); };
     this.ref('prev').onclick = () => { s.prev(); this.update(); };
-    this.ref('weights').innerHTML = 'Fordeling: gennemsnit af fagets ECTS-andel i 2. delprøve og fagets andel af rapportens kapitler. '
-      + SUBJECTS.map(x => `${esc(x.name)} ${x.ects} ECTS, ${pct(x.reportShare)} af rapporten → mål ${pct(targetShare(x))}, ${pct(s.count(x.id) / FLASHCARDS.length)} af kortene`).join(' · ');
   }
 
   progress() { return { done: this.session.knownCount(FLASHCARDS), total: FLASHCARDS.length }; }
   status(): string {
-    const deck = this.session.deck;
-    return `${this.session.knownCount()} kunne · ${this.session.practiceCount} at øve · ${deck.length} kort`;
+    return `${this.session.knownCount()} af ${this.session.deck.length} kunne`;
   }
 
   show(): void {
@@ -74,7 +66,6 @@ export class FlashcardView implements View {
       const list = s.list;
       this.ref('topic').textContent = 'Resultat';
       this.ref('count').textContent = '';
-      this.ref('side').textContent = 'Færdig';
       this.ref('front').innerHTML = `<b>${s.knownCount(list)} / ${list.length}</b> kort kunne du`;
       this.ref('back').hidden = true;
       this.ref('hint').textContent = s.practiceCount ? 'Vælg "Øv dem jeg ikke kunne" for at tage dem igen.' : '';
@@ -131,7 +122,6 @@ export class FlashcardView implements View {
   private renderFlip(): void {
     const f = this.session.flipped;
     this.ref('card').classList.toggle('flipped', f);
-    this.ref('side').textContent = f ? 'Svar' : 'Spørgsmål';
     this.ref('back').hidden = !f;
     this.ref('hint').textContent = f ? 'Kunne du det? Tast 1 eller 2.' : 'Klik eller tryk mellemrum for at vende kortet';
     this.ref('yes').hidden = this.ref('no').hidden = !f;
@@ -140,9 +130,9 @@ export class FlashcardView implements View {
 
   private renderSubjects(): void {
     const s = this.session;
-    const chip = (id: 'all' | SubjectId, name: string, extra = '') =>
-      `<button class="chip" data-subject="${id}" aria-pressed="${s.subject === id}">${esc(name)} <small>${s.count(id)} kort${extra}</small></button>`;
-    this.ref('subjects').innerHTML = chip('all', 'Alle fag') + SUBJECTS.map(x => chip(x.id, x.name, ` · ${x.ects} ECTS`)).join('');
+    const chip = (id: 'all' | SubjectId, name: string) =>
+      `<button class="chip" data-subject="${id}" aria-pressed="${s.subject === id}">${esc(name)} <small>${s.count(id)}</small></button>`;
+    this.ref('subjects').innerHTML = chip('all', 'Alle fag') + SUBJECTS.map(x => chip(x.id, x.name)).join('');
   }
 
   private renderActions(): void {
