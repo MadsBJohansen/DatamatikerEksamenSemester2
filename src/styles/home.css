@@ -1,0 +1,11 @@
+.home{display:flex;flex-direction:column;gap:32px}
+.home h2{margin:0 8px 12px;font-size:15px;color:var(--muted-color);font-weight:600}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+.game{position:relative;display:flex;flex-direction:column;gap:8px;padding:24px;border:1px solid var(--border-color);border-radius:12px;background:var(--surface-color);color:var(--text-color);text-align:left;cursor:pointer;transition:border-color .15s}
+.game:hover{border-color:var(--primary-color);background:var(--hover-color)}
+.game-sign{font-size:22px;line-height:1.2;color:var(--primary-color)}
+.game-name{font-size:20px;font-weight:700}
+.game-blurb{flex:1;font-size:14px;line-height:1.5;color:var(--muted-color)}
+.game-count{font-size:13px;color:var(--muted-color);font-variant-numeric:tabular-nums}
+.game .meter{width:100%;margin:8px 0 0}
+.game .badge{position:absolute;top:20px;right:20px}

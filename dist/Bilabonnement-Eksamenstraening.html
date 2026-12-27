@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <!-- Kilden ligger i src/. Ret aldrig i dist/: den fil bliver bygget med "npm run build". -->
-<html lang="da">
+<html lang="da" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Sætter det valgte tema, før siden tegnes, så den ikke blinker. Nøglen er den samme som i ProgressStore. -->
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("bilabonnement-eksamenstraening-v1")).theme||"dark"}catch(e){}</script>
 <title>Bilabonnement Eksamenstræning</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6bc4'/%3E%3Cpath d='M6 19c4-4 8-6 12-6s6 2 8 4v3H6z' fill='%23fff'/%3E%3Ccircle cx='11' cy='21' r='3' fill='%23fff'/%3E%3Ccircle cx='22' cy='21' r='3' fill='%23fff'/%3E%3C/svg%3E">
   <script type="module" crossorigin>true&&(function polyfill() {
@@ -1164,6 +1166,86 @@ const p50 = {
 		}
 	]
 };
+const p67 = {
+	caption: "ContractService.java",
+	parts: [
+		{
+			lang: "java",
+			code: "public List<Contract> findAllActiveContracts(){\n    List<Contract> activeContracts = new ArrayList<>();\n\n    for (Contract contract : contractRepo.findAllContracts()){\n        if (contract.isActive()){\n            activeContracts.add(contract);\n        }\n    }\n    return activeContracts;\n}",
+			start: 352,
+			fields: [
+				"contractRepo",
+				"damageRepo",
+				"carService"
+			]
+		},
+		{
+			lang: "java",
+			code: "public int countAllActiveContracts(){\n    return findAllActiveContracts().size();\n}",
+			start: 364,
+			fields: [
+				"contractRepo",
+				"damageRepo",
+				"carService"
+			]
+		}
+	]
+};
+const p68 = {
+	caption: "CarRepo.java",
+	parts: [
+		{
+			lang: "java",
+			code: "public List<Car> findAllCars() {\n    String sql = \"\"\"\n            SELECT car.*,\n                (\n                    SELECT status\n                    FROM car_status_log\n                    WHERE car_id = car.id\n                    ORDER BY changed_at DESC, id DESC\n                    LIMIT 1     \n                ) AS status\n            FROM car\n            ORDER BY car.id DESC\n            \"\"\";\n\n    return jdbcTemplate.query(sql, (rs, rowNum) -> {\n        Car car = carRowMapper.mapRow(rs, rowNum);\n        car.setStatus(rs.getString(\"status\"));\n        return car;\n    });\n}",
+			start: 173,
+			fields: [
+				"jdbcTemplate"
+			]
+		}
+	]
+};
+const p69 = {
+	caption: "ContractException.java",
+	parts: [
+		{
+			lang: "java",
+			code: "public class ContractException extends RuntimeException {\n    // Ansvarlig: MJ\n    public ContractException(String message) {\n        super(message);\n    }\n\n    // Ansvarlig: AA\n    public ContractException(String message, Throwable cause) {\n        super(message, cause);\n    }\n}",
+			start: 3,
+			fields: [
+			]
+		}
+	]
+};
+const p70 = {
+	caption: "ContractService.java",
+	parts: [
+		{
+			lang: "java",
+			code: "public void cancelContract(int id) {\n    // Locks the contract, so it cannot be edited while it is being canceled.\n    Contract contract = contractRepo.findByIdForUpdate(id);\n    if (!canCancel(contract)) {\n        throw new ContractException(\"Only contracts that have not started can be canceled\");\n    }\n\n    contractRepo.cancelContract(id, now());\n\n    int carId = contract.getCarId();\n    // The car stays rented if another contract on the car starts within 4 months.\n    if (!contractRepo.hasOtherContractStartingBefore(\n            carId, id, LocalDate.now().plusMonths(contract.getRentedWithinMonths()))) {\n        carService.changeStatus(carId, CarStatus.AVAILABLE);\n    }\n}",
+			start: 229,
+			fields: [
+				"contractRepo",
+				"damageRepo",
+				"carService"
+			]
+		}
+	]
+};
+const p71 = {
+	caption: "ContractService.java",
+	parts: [
+		{
+			lang: "java",
+			code: "// The price is only calculated again if the car or the length of the period changes.\n// Otherwise the customer keeps the price from when the contract was made.\nif (carChanged || contract.getPeriod() != savedContract.getPeriod()) {\n    contract.setMonthlyPrice(calculateMonthlyPrice(newCarId).multiply(rateDiscount(contract)));\n} else {\n    contract.setMonthlyPrice(savedContract.getMonthlyPrice());\n}",
+			start: 310,
+			fields: [
+				"contractRepo",
+				"damageRepo",
+				"carService"
+			]
+		}
+	]
+};
 const snippets = {
 	p01: p01,
 	p02: p02,
@@ -1214,7 +1296,12 @@ const snippets = {
 	p47: p47,
 	p48: p48,
 	p49: p49,
-	p50: p50
+	p50: p50,
+	p67: p67,
+	p68: p68,
+	p69: p69,
+	p70: p70,
+	p71: p71
 };
 
 /* ===== src/data/quiz/ito.ts ===== */
@@ -1418,6 +1505,38 @@ const ITO_QUESTIONS = [
     correct: "Fordi udviklere skal forstå kundens, brugernes og ledelsens behov",
     wrong: ["Fordi det er udvikleren, der bestemmer, hvordan virksomheden skal organiseres", "Fordi udviklere ofte ender som ledere og derfor skal kunne styre en afdeling"],
     explain: "Systemer skal fungere på tværs af virksomheden, så man skal forstå struktur og arbejdsgange."
+  },
+  {
+    id: "i26",
+    topic: "Risiko",
+    text: "R3 (forsinkelse af minimumskrav) har S = 1,5 og K = 10. Er den alvorlig i jeres analyse?",
+    correct: "Ja, produktet er 15, og grænsen er 15 eller mere",
+    wrong: ["Nej, sandsynligheden er lav, så den håndteres løbende i teamet", "Nej, kun R9 og R10 kan være alvorlige, fordi de rammer Bilabonnement og ikke jer"],
+    explain: "Fem risici er alvorlige: R9 og R10 (20), R8 for lidt tid til rapporten (16) samt R2 konflikt og R3 (15). Minimumskravene lå i sprint 1–2, så sprint 3 var buffer."
+  },
+  {
+    id: "i27",
+    topic: "Interessent",
+    text: "Hvordan kommunikerer I med de tre medarbejdergrupper ifølge kommunikationsplanen?",
+    correct: "Demo, brugertest og feedback ved hvert sprint review",
+    wrong: ["Mail om ændringer ved idriftsættelse", "En kort status efter hvert sprint om, at systemet erstatter Excel"],
+    explain: "De har høj indflydelse og høj interesse og inddrages derfor tæt. Den korte status er til ledelsen, og mailen er til kunden."
+  },
+  {
+    id: "i28",
+    topic: "Risiko",
+    text: "R5 er merge-konflikter eller tabt kode i Git. Hvad er præventivt, og hvad er løsningsforslaget?",
+    correct: "Præventivt: branches og code review. Løsning: gå tilbage til en tidligere version",
+    wrong: ["Præventivt: gå tilbage til en tidligere version. Løsning: branches og code review", "Begge dele er præventive"],
+    explain: "Præventive tiltag mindsker sandsynligheden på forhånd. Løsningsforslaget er planen, når risikoen er indtruffet."
+  },
+  {
+    id: "i29",
+    topic: "Implementering",
+    text: "Hvad er den største mangel, før jeres system helt kan erstatte Excel?",
+    correct: "Indkøb og salg af biler",
+    wrong: ["Login og roller til de tre medarbejdergrupper", "Statistik over udlejede biler"],
+    explain: "Systemet dækker bilens rejse fra lejeaftale til skadesrapport, men ikke fra indkøb til salg. Der mangler også afsendelse af skadesrapport, integration med bookingsystemet og brugertest (afsnit 9.3)."
   }
 ];
 
@@ -1541,7 +1660,7 @@ const PROGRAMMERING_QUESTIONS = [
     text: "Hvad er månedsprisen for en bil med `base_price` 120.000 kr. på en 12-måneders kontrakt?",
     correct: "1.170 kr.",
     wrong: ["1.300 kr.", "1.235 kr."],
-    explain: "120.000 × 0,3 = 36.000. / 36 = 1.000. × 1,3 = 1.300. 12 måneder giver 10 % rabat: 1.300 × 0,9 = 1.170 kr. (6 måneder ville give 1.235 kr.)"
+    explain: "120.000 × 0,3 = 36.000. / 36 = 1.000. × 1,3 = 1.300. 12 måneder giver 10 % rabat: 1.300 × 0,9 = 1.170 kr. (6 måneder giver 5 % rabat: 1.235 kr.) Restværdien på 70 % efter 36 måneder og de 30 % oveni er jeres egne antagelser (afsnit 3.6)."
   },
   {
     id: "p16",
@@ -1620,7 +1739,7 @@ const PROGRAMMERING_QUESTIONS = [
     topic: "Service",
     text: 'Hvorfor giver `encoder.encode("demo")` en ny hash hver gang?',
     correct: "BCrypt bruger et tilfældigt salt, som gemmes inde i hashen",
-    wrong: ["Fordi tidspunktet indgår i hashen", "Fordi tidspunktet for kaldet indgår i hashen, så den udløber efter et stykke tid"],
+    wrong: ["Fordi rækkefølgen af tegnene i passwordet blandes, før det hashes", "Fordi tidspunktet for kaldet indgår i hashen, så den udløber efter et stykke tid"],
     explain: "Saltet gør, at to brugere med samme password får forskellige hashes. `matches()` læser saltet ud af den gemte hash."
   },
   {
@@ -1756,7 +1875,7 @@ const PROGRAMMERING_QUESTIONS = [
     topic: "Database",
     text: "Hvorfor har jeres database en `car_status_log`-tabel i stedet for en `status`-kolonne i `car`?",
     correct: "For at gemme bilens historik; nuværende status er den nyeste række",
-    wrong: ["Fordi en bil kan have flere statusser på samme tid, fx både RENTED og DAMAGED", "For at kunne slette en bil uden at skulle ændre noget i tabellen `contract` bagefter"],
+    wrong: ["Fordi en bil kan have flere statusser på samme tid, fx både RENTED og UNDER_REPAIR", "For at kunne slette en bil uden at skulle ændre noget i tabellen `contract` bagefter"],
     explain: "Hver ændring er en INSERT. Nuværende status findes med `ORDER BY changed_at DESC, id DESC LIMIT 1`."
   },
   {
@@ -1764,7 +1883,7 @@ const PROGRAMMERING_QUESTIONS = [
     topic: "Database",
     text: "Hvorfor sorterer statusforespørgslerne på `changed_at DESC, id DESC` og ikke kun `changed_at DESC`?",
     correct: "Hvis to rækker har samme tidspunkt, afgør id'et, hvilken der er nyest",
-    wrong: ["Fordi `changed_at` kan være NULL", "Fordi `changed_at` kan være NULL, og så ville rækken ellers blive sorteret øverst"],
+    wrong: ["Fordi `LIMIT 1` kræver, at man sorterer på mindst to kolonner", "Fordi `changed_at` kan være NULL, og så ville rækken ellers blive sorteret øverst"],
     explain: "`changed_at` har kun sekunder. Fx sætter `createCar` AVAILABLE og en kontrakt RENTED kort efter hinanden. AUTO_INCREMENT-id stiger altid."
   },
   {
@@ -1805,7 +1924,7 @@ const PROGRAMMERING_QUESTIONS = [
     text: "Bilerne har `brand` og `model` direkte i `car`. Hvilken normaliseringsdiskussion kan en censor tage?",
     correct: "Modellen bestemmer mærket: en transitiv afhængighed, der strengt taget bryder 3NF",
     wrong: ["Det bryder 1NF, fordi mærke og model tilsammen beskriver bilen og derfor burde stå i én fælles kolonne", "Det er et krav for at bruge AUTO_INCREMENT"],
-    explain: "I en tidligere ERD-version lå mærke og model i egne tabeller. Det nuværende valg er enklere, men skal kunne forsvares som en bevidst forenkling."
+    explain: "Rapporten kalder det en bevidst undtagelse (afsnit 5.3): det gør oprettelse af biler enkel, og casen kræver ikke en liste over mærker."
   },
   {
     id: "p49",
@@ -1852,7 +1971,7 @@ const PROGRAMMERING_QUESTIONS = [
     topic: "CSS",
     text: 'Status-badgen har `class="badge" th:classappend="|car-status-${change.status}|"`. Hvordan får den sin farve?',
     correct: "Thymeleaf tilføjer en klasse som `car-status-RENTED`, og CSS-reglen `.car-status-RENTED` giver farven",
-    wrong: ["CSS læser `th:classappend` og finder selv statussen", "CSS læser `th:classappend` i browseren og finder selv den farve, der passer til bilens status"],
+    wrong: ["`change.status` indeholder selve farvekoden, og den sættes direkte på badgen", "CSS læser `th:classappend` i browseren og finder selv den farve, der passer til bilens status"],
     explain: "Klassen bygges på serveren ud fra statussen i databasen. Derfor skal CSS have én regel pr. status, fx `.car-status-AVAILABLE` (grøn) og `.car-status-RENTED` (blå)."
   },
   {
@@ -1950,6 +2069,46 @@ const PROGRAMMERING_QUESTIONS = [
     correct: "Rammen vises, når man bruger tastaturet, men ikke når man klikker med musen",
     wrong: ["`:focus-visible` virker kun på links, `:focus` kun på knapper", "Rammen vises, når man klikker med musen, men ikke når man bruger tastaturet, så den ikke er i vejen"],
     explain: "Browseren afgør, om fokus skal vises. Tastaturbrugere kan se, hvor de er (tilgængelighed), uden at musebrugere får en ramme ved hvert klik."
+  },
+  {
+    id: "p67",
+    topic: "Service",
+    text: "Statistics viser antal udlejede biler med `contractService.countAllActiveContracts()`. Hvorfor tæller I ikke bare biler med status RENTED?",
+    correct: "En bil bliver RENTED op til fire måneder før start, så fremtidige aftaler ville tælle med",
+    wrong: ["`countCarsByStatus()` kan kun tælle biler med status AVAILABLE", "RENTED slettes fra `car_status_log`, når bilen har været udlejet i en måned, så tallet ville blive for lavt"],
+    explain: "Fejlen blev fundet i TC-05: Statistics viste tre udlejede biler, men kun to lejemål var begyndt. `isActive()` kræver, at startdatoen er nået (afsnit 8.7)."
+  },
+  {
+    id: "p68",
+    topic: "Repository",
+    text: '`findAllCars()` kalder `car.setStatus(rs.getString("status"))` efter `carRowMapper`. Hvilken fejl gav det, da statussen ikke blev overført?',
+    correct: "Bilens status var `null`, så formularen til nye kontrakter viste ingen ledige biler",
+    wrong: ["Alle biler stod som AVAILABLE, så den samme bil kunne bookes to gange i samme periode", "MySQL afviste forespørgslen, fordi `status` ikke er en kolonne i `car`"],
+    explain: "Det var fejlen i TC-01 (GitHub-issue #271). SQL'en hentede statussen fra `car_status_log`, men den kom aldrig med over i `Car`-objektet. Unit testene fandt den ikke, fordi repositoryet er en mock."
+  },
+  {
+    id: "p69",
+    topic: "Service",
+    text: "Hvorfor har `ContractException` også en konstruktør med `Throwable cause`?",
+    correct: "Så den oprindelige databasefejl følger med, når den pakkes ind i en ContractException",
+    wrong: ["Så Spring ved, at transaktionen skal rulles tilbage", "Så `getMessage()` kan vise både den oprindelige og den nye fejlbesked til brugeren i browseren"],
+    explain: '`createContract()` fanger `DataIntegrityViolationException` og kaster `new ContractException("Check the customer, car, location and contract details.", e)`. Rollback sker under alle omstændigheder, fordi klassen arver fra RuntimeException.'
+  },
+  {
+    id: "p70",
+    topic: "Service",
+    text: "Hvad sker der med bilen, når en kontrakt annulleres i `cancelContract()`?",
+    correct: "Den bliver AVAILABLE, medmindre en anden kontrakt på bilen starter inden for fire måneder",
+    wrong: ["Den beholder status RENTED, til dataregistrering selv markerer den som klar", "Den bliver altid AVAILABLE, fordi annulleringen også fjerner bilens andre kontrakter"],
+    explain: "`hasOtherContractStartingBefore(...)` afgør det. Kontrakten slettes ikke: `canceled_at` sættes til tidspunktet, så historikken bevares."
+  },
+  {
+    id: "p71",
+    topic: "Service",
+    text: "Hvornår beregnes månedsprisen igen, når en kontrakt redigeres?",
+    correct: "Kun hvis bilen eller lejeperioden ændres",
+    wrong: ["Hver gang der gemmes, så prisen altid følger bilens nuværende grundpris", "Aldrig, for prisen låses, når kontrakten bliver oprettet"],
+    explain: "Ellers beholder kunden prisen fra aftalens indgåelse, også selv om bilens grundpris er ændret siden."
   }
 ];
 
@@ -2241,7 +2400,7 @@ const SYSTEMUDVIKLING_QUESTIONS = [
     text: "Hvad viser et state machine-diagram for en bil i jeres system?",
     correct: "Bilens tilstande (AVAILABLE, RENTED, RETURNED, ...) og hvilke hændelser der flytter den mellem dem",
     wrong: ["Hvilke medarbejdere der arbejder med bilen", "Hvordan bilen gemmes i databasen"],
-    explain: 'Fx RENTED → RETURNED ved tilbagelevering og RETURNED → AVAILABLE ved "mark as available". `CarStatus`-enum er tilstandene.'
+    explain: "AVAILABLE → RENTED (kontrakt inden for fire måneder) → RETURNED (aflevering) → UNDER_REPAIR (rapport med skader) → AVAILABLE. DISCHARGED kan nås fra alle undtagen RENTED."
   },
   {
     id: "s37",
@@ -2332,20 +2491,12 @@ const SYSTEMUDVIKLING_QUESTIONS = [
     explain: "Noterne siger: start med black box (hurtigst), gå videre til grey og white box, hvis det ikke er nok."
   },
   {
-    id: "s48",
-    topic: "Test",
-    text: "Hvilke værdier vælger man ved grænseværdianalyse (BVA) for en kontraktperiode, der skal være mellem 3 og 12?",
-    correct: "2, 3, 12 og 13",
-    wrong: ["Kun 3 og 12", "3, 6, 9 og 12"],
-    explain: "Lige på og lige uden for grænserne, hvor fejl oftest sker. Ækvivalensklasser deler input op i grupper, der opfører sig ens."
-  },
-  {
     id: "s49",
     topic: "Test",
     text: "En flowgraf har 11 kanter og 9 knuder. Hvad er den cyklomatiske kompleksitet?",
     correct: "4",
     wrong: ["20", "2"],
-    explain: "V(G) = E − N + 2 = 11 − 9 + 2 = 4. Det er antal uafhængige stier og dermed en øvre grænse for antal tests. Matrix Reloaded-plugin i IntelliJ kan måle det."
+    explain: "V(G) = E − N + 2 = 11 − 9 + 2 = 4. Det er antal uafhængige stier og dermed en øvre grænse for antal tests. Matrix Reloaded i IntelliJ kan måle det. I rapporten brugte I PMD med højst 10 pr. metode som krav."
   },
   {
     id: "s50",
@@ -2354,14 +2505,235 @@ const SYSTEMUDVIKLING_QUESTIONS = [
     correct: "Verifikation: bygger vi produktet rigtigt? Validering: bygger vi det rigtige produkt?",
     wrong: ["Verifikation er brugertest, validering er unit test", "Verifikation: bygger vi det rigtige produkt? Validering: bygger vi produktet rigtigt?"],
     explain: "Validering kobler systemet til kundens krav. Verifikation tjekker, at funktionen er lavet korrekt."
+  },
+  {
+    id: "s51",
+    topic: "Test",
+    text: "En kontrakt slutter 15. juni, og der skal være en måneds buffer. Hvilke startdatoer tester grænsen bedst (grænseværdianalyse)?",
+    correct: "14. juli og 15. juli",
+    wrong: ["15. juni og 15. august", "1. juni, 1. juli, 1. august og 1. september"],
+    explain: "Man tester lige på og lige uden for grænsen. I TC-02 blev 14. juli afvist og 15. juli accepteret. Ækvivalensklasser ville i stedet dele datoerne i grupper, der opfører sig ens."
+  },
+  {
+    id: "s52",
+    topic: "Krav",
+    text: "Hvilket krav har I under P (Performance) i jeres FURPS+?",
+    correct: "Flere medarbejdere kan arbejde samtidig uden at overskrive hinandens data",
+    wrong: ["Alle sider skal vises på under et sekund på target-computeren", "Hver side skal have mindst 90 i Lighthouse, også når mange er logget ind"],
+    explain: "P1 løses med en lås på bilens række ved booking (`SELECT … FOR UPDATE`). I 100 runder med to samtidige bookinger var der 0 dobbeltbookinger."
+  },
+  {
+    id: "s53",
+    topic: "Krav",
+    text: 'Casens minimumskrav nævner ikke "Opret bil" og login. Hvorfor er de med i jeres MVP?',
+    correct: "De er understøttende funktioner, som skal til, før minimumskravene kan bruges i praksis",
+    wrong: ["Opgaven kræver alle fire CRUD-operationer for hver tabel", "De erstatter Bilabonnements nuværende bookingsystem"],
+    explain: "Efter vejledningen den 17. november skelnede I mellem casens minimumskrav og jeres MVP (afsnit 3.7)."
+  },
+  {
+    id: "s54",
+    topic: "Krav",
+    text: 'Casen beder om "sammenlagt pris på nuværende udlejede biler". Hvordan har I tolket det?',
+    correct: "Summen af månedspriserne for de aktive lejeaftaler",
+    wrong: ["Summen af de udlejede biles grundpris, altså hvad de kostede i indkøb", "Månedspris gange lejeperiode for alle afsluttede aftaler"],
+    explain: "Det viser virksomhedens løbende indtægt. Det kunne også betyde bilernes samlede indkøbspris, så det bør afklares med Bilabonnement (afsnit 9.1)."
+  },
+  {
+    id: "s55",
+    topic: "UML",
+    text: "En kontrakt oprettes i dag og starter om seks måneder. Hvad sker der med bilens status i jeres state machine?",
+    correct: "Den forbliver AVAILABLE, fordi starten ligger mere end fire måneder ude",
+    wrong: ["Den bliver RENTED med det samme, fordi bilen nu har en kontrakt, og andre ikke må kunne booke den", "Den bliver RETURNED, til kunden henter den"],
+    explain: "Så kan bilen stadig bookes af andre inden da. Prototypen skifter ikke selv status, når lejeperioden starter: automatiske statusskift er valgt fra i afgrænsningen (1.2)."
+  },
+  {
+    id: "s56",
+    topic: "Test",
+    text: 'TC-02 fik status "Blokeret" i de første kørsler. Hvad betyder det?',
+    correct: "En anden fejl forhindrede, at testen kunne gennemføres",
+    wrong: ["Det faktiske resultat afveg fra det forventede", "Systemet afviste kontrakten, og det var netop det, testen skulle vise"],
+    explain: 'Bilfeltet var tomt (fejlen i TC-01), så reglen om overlap og buffer kunne slet ikke afprøves. "Fejlet" betyder, at resultatet afviger fra det forventede.'
+  },
+  {
+    id: "s57",
+    topic: "Test",
+    text: "Prisberegningen bestod sin unit test, men TC-01 fejlede i browseren. Hvordan kan det passe?",
+    correct: "Mockito leverede bilens status i unit testen, så fejlen i dataadgangen blev aldrig ramt",
+    wrong: ["Unit testen kontrollerede en gammel udgave af prisformlen, som ikke længere blev brugt i servicen", "Unit tests kører kun på GitHub, ikke lokalt"],
+    explain: "En unit test isolerer servicen fra databasen. Derfor er der også brug for funktionstest af hele flowet (afsnit 8.6)."
+  },
+  {
+    id: "s58",
+    topic: "Test",
+    text: "Fire af jeres metoder har en cyklomatisk kompleksitet på 14–15. Hvad ville I gøre ved det?",
+    correct: "Dele validering og kontraktopdatering op i mindre metoder",
+    wrong: ["Flytte valideringen til databasen, fordi den er hurtigere end Java", "Ingenting, for tallet siger kun noget om, hvor hurtigt koden kører"],
+    explain: "PMD målte 322 metoder, og 318 holdt kravet om højst 10. De fire er `updateContract()`, `validateRequiredFields()` og `validateCarDetails()` (15) og `createUser()` (14)."
+  },
+  {
+    id: "s59",
+    topic: "Test",
+    text: "I TC-05 fandt I først fejlen, da I tilføjede en fremtidig lejeaftale til testdata. Hvilket testprincip viser det?",
+    correct: "Gentagelse af de samme tests finder efterhånden færre nye fejl",
+    wrong: ["Fejl findes ofte koncentreret i få dele af systemet", "Et fejlfrit system kan stadig være ubrugeligt, hvis det ikke dækker brugernes behov"],
+    explain: "Det kaldes pesticid-paradokset. Testen skulle ændres, før den kunne finde noget nyt."
+  },
+  {
+    id: "s60",
+    topic: "Normalisering",
+    text: "Rapporten skriver, at tabellerne er i 3NF på nær én. Hvilken, og hvorfor?",
+    correct: "`car`, fordi mærket afhænger af modellen og ikke kun af bilens id",
+    wrong: ["`zip_code`, fordi byen afhænger af postnummeret i den samme tabel", "`contract`, fordi slutdatoen gemmes"],
+    explain: "Det er en bevidst undtagelse. `zip_code` er i orden, fordi postnummeret er unikt og derfor selv kunne være nøgle. Slutdatoen gemmes slet ikke, den beregnes."
+  },
+  {
+    id: "s61",
+    topic: "Scrum",
+    text: "Hvorfor afbrød I sprint 1 og startede forfra?",
+    correct: "Databasen havde 14 tabeller og var blevet for kompleks til, at alle forstod den",
+    wrong: ["Casens minimumskrav blev ændret midt i sprinten, så hele jeres Product Backlog måtte skrives om", "Product Owner afviste designet ved review"],
+    explain: "Meget af kompleksiteten kom fra for ukritisk brug af AI. Den nye database har 9 tabeller, og hele gruppen kan forklare koden (afsnit 4.1 og 9.2)."
+  },
+  {
+    id: "s62",
+    topic: "GRASP",
+    text: "Hvorfor er `ContractRepo` et eksempel på Pure Fabrication?",
+    correct: "Den findes ikke i domænet, men er lavet for at holde SQL ude af `Contract`",
+    wrong: ["Den har alle kontraktens oplysninger og beregner derfor selv slutdato og status", "Den arver fra `Contract`"],
+    explain: "At beregne slutdatoen ud fra egne data er Information Expert, og det gør `Contract` selv."
+  }
+];
+
+/* ===== src/data/quiz/teknologi.ts ===== */
+const TEKNOLOGI_QUESTIONS = [
+  {
+    id: "t01",
+    topic: "Database",
+    text: "Hvad er forskellen på `createDB.sql` og `initData.sql`?",
+    correct: "`createDB.sql` er DDL og opretter tabellerne; `initData.sql` er DML og indsætter data",
+    wrong: ["`createDB.sql` er DML og opretter tabellerne; `initData.sql` er DDL og indsætter testdata i dem", "Begge er DDL, fordi de ligger i `resources`"],
+    explain: "DDL (Data Definition Language) er CREATE, ALTER og DROP. DML (Data Manipulation Language) er INSERT, UPDATE, DELETE og SELECT."
+  },
+  {
+    id: "t02",
+    topic: "Database",
+    text: "I kører `createDB.sql` igen på en database, hvor der er oprettet nye kontrakter. Hvad sker der?",
+    correct: "Alt slettes, fordi scriptet starter med `DROP DATABASE IF EXISTS`",
+    wrong: ["Kun manglende tabeller bliver oprettet, så kontrakterne ligger der stadig", "MySQL afviser hele scriptet, fordi databasen allerede findes på serveren"],
+    explain: "Derfor skal `initData.sql` køres bagefter. Alt, der er registreret siden sidste opsætning, er væk."
+  },
+  {
+    id: "t03",
+    topic: "Database",
+    text: "I hvilken rækkefølge skal testdata indsættes?",
+    correct: "Kontrakt, skadesrapport, skade",
+    wrong: ["Skade, skadesrapport, kontrakt", "Det er ligegyldigt, når alle tabeller er oprettet"],
+    explain: "En fremmednøgle kan kun pege på en række, der allerede findes. Skaden peger på rapporten, og rapporten peger på kontrakten."
+  },
+  {
+    id: "t04",
+    topic: "Database",
+    text: "Nogen kører en INSERT i `damage` med `repair_cost = 0` direkte i MySQL Workbench. Hvad sker der?",
+    correct: "Databasen afviser den på grund af `CHECK (repair_cost > 0)`",
+    wrong: ["Den gemmes, for prisen valideres kun i `DamageService` og i browseren", "Den gemmes, men prisen ændres til 0,01 kr."],
+    explain: "Constraints gælder også, når man går uden om applikationen. Derfor er reglen tre steder: browser, service og database."
+  },
+  {
+    id: "t05",
+    topic: "Database",
+    text: "Hvorfor passer en relationel database som MySQL godt til bilens rejse?",
+    correct: "Kontrakter, biler, kunder og skader hænger sammen, og fremmednøgler sikrer, at henvisningerne findes",
+    wrong: ["Spring Boot kan kun bruge MySQL", "MySQL gemmer Java-objekter direkte, så repositories ikke behøver at oversætte rækker"],
+    explain: "I skal kunne følge den samme bil gennem flere lejeperioder og se, hvilken kontrakt en skade hører til (afsnit 6.1)."
+  },
+  {
+    id: "t06",
+    topic: "Database",
+    text: "Hvad er MySQL Connector/J?",
+    correct: "JDBC-driveren, der lader Java tale med MySQL",
+    wrong: ["Det program, man bruger til at køre SQL-scripts i hånden", "Den del af Spring, der laver rækker om til objekter"],
+    explain: "JdbcTemplate bruger JDBC, og JDBC bruger driveren. Rækker laves om til objekter med en `RowMapper`, og scripts køres i MySQL Workbench."
+  },
+  {
+    id: "t07",
+    topic: "Maven",
+    text: "`mysql-connector-j` har scope `runtime` i jeres `pom.xml`. Hvad betyder det?",
+    correct: "Den skal bruges, når programmet kører, men jeres kode bliver ikke kompileret mod den",
+    wrong: ["Den bruges kun, når testene kører", "Den skal installeres på forhånd på target-maskinen, så Maven henter den ikke"],
+    explain: "Koden bruger kun JDBC og JdbcTemplate. Scope `test` er det, der kun bruges til test."
+  },
+  {
+    id: "t08",
+    topic: "Spring Boot",
+    text: "Hvorfor skal eksaminator ikke installere en webserver for at køre jeres projekt?",
+    correct: "Spring Boot har Tomcat indbygget og starter den sammen med programmet",
+    wrong: ["MySQL-serveren svarer også på HTTP-forespørgsler på port 8080, når den er startet", "Browseren åbner HTML-filerne direkte fra `templates/`"],
+    explain: "Det var en vigtig grund til at vælge Spring Boot: projektet kan startes direkte fra IntelliJ (afsnit 6.1)."
+  },
+  {
+    id: "t09",
+    topic: "Spring Boot",
+    text: "Hvordan ved Spring Boot, at Thymeleaf og Spring MVC skal sættes op?",
+    correct: "Ud fra de afhængigheder, der står i `pom.xml`",
+    wrong: ["Ud fra navnene på mapperne i projektet, fx `controller` og `templates`", "Det står i `application.properties`"],
+    explain: "Det kaldes autokonfiguration. `application.properties` indeholder hos jer databaseforbindelsen."
+  },
+  {
+    id: "t10",
+    topic: "Opsætning",
+    text: "Hvorfor står databasens login i `application.properties` og ikke i environment variables?",
+    correct: "Filen kommer med fra GitHub, så projektet kan køre direkte på target-maskinen",
+    wrong: ["Spring Boot kan ikke læse environment variables", "Det er mere sikkert, for filen bliver krypteret, når den lægges på GitHub"],
+    explain: "Det er et krav i opgaven. I produktion ville I lægge adgangsoplysninger uden for repositoryet (afsnit 6.4)."
+  },
+  {
+    id: "t11",
+    topic: "Opsætning",
+    text: "F26A findes ikke på en ny MySQL-server. Hvad skal køres først?",
+    correct: "`createUser.sql` som administrator",
+    wrong: ["`createDB.sql` som F26A, for det script opretter også brugeren", "`Projekt3Gruppe4Application`, som selv opretter brugeren"],
+    explain: "Derefter logger man ind som F26A og kører `createDB.sql` og `initData.sql`. Til sidst startes programmet, og man åbner localhost:8080."
+  },
+  {
+    id: "t12",
+    topic: "Git og CI",
+    text: "Hvad gør GitHub Actions, når I laver en pull request til main?",
+    correct: "Kører udvalgte unit tests med Maven, så I kan se fejl, før koden flettes",
+    wrong: ["Fletter selv koden, hvis filerne ikke har konflikter", "Starter programmet på en server, så det kan afprøves"],
+    explain: "Det er Continuous Integration. Workflowet kører de fem service-testklasser, også ved push til main."
+  },
+  {
+    id: "t13",
+    topic: "Web",
+    text: 'Hvorfor sendes "Create contract" med POST og ikke GET?',
+    correct: "Den ændrer data, og oplysningerne hører ikke til i URL'en",
+    wrong: ["GET kan ikke sende data til serveren", "POST er krypteret, mens alle undervejs kan læse indholdet af en GET-forespørgsel"],
+    explain: "GET kan godt sende data som parametre i URL'en, fx `?status=RENTED`. POST er ikke krypteret i sig selv; det kræver HTTPS."
+  },
+  {
+    id: "t14",
+    topic: "Web",
+    text: "Hvordan ved serveren, hvem der er logget ind, når man skifter side?",
+    correct: "En cookie med et session-id peger på brugeren i `HttpSession`",
+    wrong: ["Browseren sender brugernavn og adgangskode med hver gang, og serveren slår dem op igen", "Thymeleaf gemmer brugeren i et skjult felt på alle sider, som sendes med tilbage til serveren"],
+    explain: "HTTP husker ikke noget mellem to requests. Derfor gemmer serveren brugeren i sessionen efter login."
+  },
+  {
+    id: "t15",
+    topic: "Web",
+    text: "Hvad kan man ikke konkludere af jeres Lighthouse-resultat på 100 i Performance?",
+    correct: "At siderne også er hurtige i produktion",
+    wrong: ["At siderne blev vist hurtigt på den computer, hvor testen blev kørt", "At tre af jeres sider blev testet"],
+    explain: "Testen kørte på localhost uden netværk og med få brugere (afsnit 8.9)."
   }
 ];
 
 /* ===== src/data/quiz/index.ts ===== */
 const QUIZ_CATEGORIES = [
-  { id: "prog", name: "Programmering", intro: "Spørgsmål til jeres egen kode: controllere, services, repositories, Thymeleaf, databasen og CSS.", questions: PROGRAMMERING_QUESTIONS },
-  { id: "su", name: "Systemudvikling", intro: "MVC, GRASP, Gestalt, Golden Rules, normalisering, UML, Scrum, krav og test.", questions: SYSTEMUDVIKLING_QUESTIONS },
-  { id: "ito", name: "IT og forretning", intro: "Feasibility study, interessentanalyse, risikoanalyse, SWOT, implementering og virksomhedssystemer.", questions: ITO_QUESTIONS }
+  { id: "prog", name: "Programmering", sign: "{ }", intro: "Spørgsmål til jeres egen kode: controllere, services, repositories, Thymeleaf, databasen og CSS.", questions: PROGRAMMERING_QUESTIONS },
+  { id: "su", name: "Systemudvikling", sign: "1..*", intro: "MVC, GRASP, Gestalt, Golden Rules, normalisering, UML, Scrum, krav og test.", questions: SYSTEMUDVIKLING_QUESTIONS },
+  { id: "ito", name: "IT og forretning", sign: "S × K", intro: "Feasibility study, interessentanalyse, risikoanalyse, SWOT, implementering og virksomhedssystemer.", questions: ITO_QUESTIONS },
+  { id: "tek", name: "Teknologi", sign: ":8080", intro: "MySQL og scripts, Maven, Spring Boot, opsætning på target-maskinen, Git, CI og HTTP.", questions: TEKNOLOGI_QUESTIONS }
 ];
 const CODE_SNIPPETS = snippets;
 
@@ -2627,6 +2999,24 @@ function symbol(p, u, kind) {
   return foot() + ring(20);
 }
 
+/* ===== src/ui/ThemeToggle.ts ===== */
+class ThemeToggle {
+  constructor(button, theme) {
+    this.button = button;
+    this.theme = theme;
+    button.onclick = () => {
+      theme.set(theme.get() === "dark" ? "light" : "dark");
+      this.apply();
+    };
+    this.apply();
+  }
+  apply() {
+    const theme = this.theme.get();
+    document.documentElement.dataset.theme = theme;
+    this.button.textContent = theme === "dark" ? "Lyst tema" : "Mørkt tema";
+  }
+}
+
 /* ===== src/data/flashcards/deck.ts ===== */
 function deck(subject, cards) {
   return cards.map(([topic, front, back, accept]) => ({ id: `${subject}-${hash(subject + front)}`, subject, topic, front, back, accept }));
@@ -2672,6 +3062,8 @@ const ITO_CARDS = deck("ito", [
   ["Risiko", 'Hvad er "known unknowns" og "unknown unknowns"?', "Known unknowns er risici, man kender, men ikke ved om indtræffer. Unknown unknowns er risici, man slet ikke har forudset."],
   ["Risiko", "Hvad siger Parkinsons lov?", "Arbejdet udvider sig, så det fylder den tid, der er til rådighed. Derfor skal en tidsbuffer placeres med omtanke."],
   ["Risiko", "Hvorfor er risikoanalyse værd at lave?", "Projektproblemer kan reduceres med op til 90 %, og der er mere information til planlægningen. Faren er at tro, at alle risici er dækket."],
+  ["Risiko", "Hvilke fem risici vurderer I som alvorlige?", "R9 afvisning af systemet og R10 læk af kundedata (20), R8 for lidt tid til rapporten (16), R2 konflikt i gruppen og R3 forsinkelse af minimumskrav (15)."],
+  ["Risiko", "Hvorfor er R3 (forsinkelse af minimumskrav) alvorlig, når sandsynligheden er lav?", "Konsekvensen er 10, så 1,5 × 10 = 15. I håndterede den ved at lægge minimumskravene i sprint 1–2 og bruge sprint 3 som buffer."],
   // --- Interessenter og kommunikation ---
   ["Interessenter", "Hvad er en interessent?", "En person eller organisation, der påvirker eller påvirkes af projektet og kan vinde eller tabe ved dets succes."],
   ["Interessenter", "Hvad er formålet og resultatet af en interessentanalyse?", "Formål: overblik over, hvem der kan påvirke projektet. Resultat: en kommunikationsplan for hver interessent."],
@@ -2679,7 +3071,8 @@ const ITO_CARDS = deck("ito", [
   ["Interessenter", "Hvem er jeres primære interessenter?", "Dataregistrering, skade og udbedring samt forretningsudviklere. De arbejder direkte i systemet og har høj indflydelse og interesse."],
   ["Interessenter", "Hvem er jeres sekundære interessenter?", "Kunden, ledelsen, systemadministratoren, projektgruppen og underviser/eksaminator."],
   ["Interessenter", "Hvor placerer I kunden i matricen?", "Lav indflydelse og høj interesse: holdes informeret. Kunden bruger ikke systemet, men skal have korrekte aftaler og skadesopgørelser."],
-  ["Interessenter", "Hvad siger jeres kommunikationsplan om ledelsen?", "Høj indflydelse og middel interesse: holdes tilfredse, og ledelsen skal tydeligt melde ud, at systemet erstatter Excel."],
+  ["Interessenter", "Hvad siger jeres kommunikationsplan om ledelsen?", "Høj indflydelse og middel interesse: holdes tilfredse med en kort status efter hvert sprint. Ledelsen melder selv ud, at systemet erstatter Excel."],
+  ["Interessenter", "Hvordan og hvor ofte inddrager I de tre medarbejdergrupper?", "De inddrages tæt med demo, brugertest og feedback ved hvert sprint review."],
   ["Kommunikation", "Hvad er kommunikationsmodellen?", "En afsender koder et budskab og sender det via en kanal til en modtager, der afkoder det. Feedback går tilbage."],
   ["Kommunikation", "Hvad er støj i kommunikation?", "Alt, der forstyrrer afkodningen: fagudtryk, ulogisk rækkefølge, for meget information, forkert kanal, fejltolkning eller fysisk støj."],
   ["Kommunikation", "Hvad er filtre i Shannon og Weavers model?", "Personlige filtre (værdier, erfaring, holdninger) og organisationens kultur, som farver, hvordan budskabet opfattes."],
@@ -2750,6 +3143,7 @@ const PROGRAMMERING_CARDS = deck("prog", [
   ["OOP", "Hvad er forskellen på et interface og en abstrakt klasse?", "En klasse kan implementere mange interfaces, men kun arve fra én klasse. En abstrakt klasse kan have felter, konstruktører og færdige metoder."],
   ["OOP", "Hvad er overriding?", "En subklasse skriver sin egen udgave af en metode fra superklassen eller et interface (`@Override`)."],
   ["OOP", "Hvad er forskellen på aggregering og komposition i koden?", "Ved komposition lever delene kun i helheden (en skade findes kun i en rapport). Ved aggregering kan delene leve videre alene."],
+  ["OOP", "Hvor opfylder jeres kode kravet om arv og interfaces?", "Arv: de fem exceptions arver fra `RuntimeException`. Interfaces: `List` med `ArrayList`, `RowMapper` i repositories og `Comparator` til sortering."],
   // --- Collections ---
   ["Collections", "Hvad er en ADT (abstrakt datatype)?", "En beskrivelse af, hvad en datastruktur kan (fx tilføj, hent, fjern), uden at sige hvordan. `List`, `Set` og `Map` er ADT'er fra Java Collections."],
   ["Collections", "Hvorfor bruger jeres repositories `List` og `ArrayList`?", "Rækkefølgen bevares, den er hurtig at gennemløbe med `th:each`, og I slår ikke op på en nøgle eller har brug for at fjerne dubletter."],
@@ -2770,6 +3164,7 @@ const PROGRAMMERING_CARDS = deck("prog", [
   ["Exceptions", "Hvad betyder `catch (ContractException | CarException e)`?", "Multi-catch: samme håndtering for flere exception-typer i én blok."],
   ["Exceptions", "Hvorfor tager den anden konstruktør i jeres exceptions også en `cause`?", "Så den oprindelige fejl (fx en `DataIntegrityViolationException`) ikke går tabt, når den pakkes ind i en ContractException."],
   ["Exceptions", "Hvad gør `@ExceptionHandler` i en controller?", "Samler håndteringen af bestemte exceptions for alle controllerens metoder, fx konverteringsfejl, når der står tekst i et talfelt."],
+  ["Exceptions", "Hvad er forskellen på `throw` og `throws`?", "`throw` kaster en exception i koden. `throws` står i metodens hoved og fortæller, at metoden kan kaste en checked exception."],
   // --- Spring Boot og MVC ---
   ["Spring MVC", "Hvad er MVC?", "Model (data), View (præsentation) og Controller (modtager forespørgsler og vælger view). I jeres projekt: modelklasser, Thymeleaf-skabeloner og Spring-controllere."],
   ["Spring MVC", "Hvilke lag har jeres applikation, og hvad må hvert lag?", "Controller → Service → Repository → database. Hvert lag kalder kun laget under sig. Controller: HTTP og roller. Service: regler. Repository: SQL."],
@@ -2787,6 +3182,10 @@ const PROGRAMMERING_CARDS = deck("prog", [
   ["Spring MVC", "Hvorfor tjekkes rollen på serveren og ikke kun ved at skjule knapper?", "En skjult knap forhindrer ikke nogen i at sende en POST-request direkte. Kun serverens tjek beskytter data."],
   ["Spring MVC", "Hvorfor sætter controlleren `contract.setUserId(user.getId())` fra sessionen?", "Data fra browseren kan manipuleres. Den indloggede bruger fra sessionen er den sikre kilde."],
   ["Spring MVC", "Hvad gør `@Transactional`?", "Kører metoden i én databasetransaktion. Fejler noget undervejs, rulles alt tilbage, fx både den gemte kontrakt og statusskiftet."],
+  ["Spring MVC", 'Hvad sker der i koden, fra man trykker "Create", til kontrakten er gemt?', "Browseren sender en POST. `ContractController` tjekker login og rolle, `ContractService` validerer, låser bilen, beregner prisen, og `ContractRepo` gemmer. Så skifter bilens status, og der sendes et redirect."],
+  ["Spring MVC", "Hvilke regler tjekker `createContract()`, før kontrakten gemmes?", "Kunde, bil, lokation og startdato er valgt, perioden er 3, 6 eller 12 måneder, bilen er ikke SOLD eller DISCHARGED, og der er ingen overlap med en måneds buffer."],
+  ["Spring MVC", "Hvad gør `@SpringBootApplication` og `SpringApplication.run(...)`?", "Starter Spring, finder jeres controllere, services og repositories (component scan), sætter afhængighederne op og starter Tomcat."],
+  ["Spring MVC", "Hvad er en bean, og hvor mange findes der af hver service?", "Et objekt, som Spring opretter og styrer. Som standard er der én af hver (singleton), der deles af alle brugere. Derfor må en service ikke gemme data om den enkelte bruger i felter."],
   // --- Thymeleaf og HTML/CSS ---
   ["Thymeleaf", "Hvad er forskellen på `${...}`, `*{...}` og `@{...}`?", "`${}` læser fra modellen, `*{}` fra objektet i `th:object`, og `@{}` bygger en URL."],
   ["Thymeleaf", "Hvad gør `th:each`?", "Gentager elementet for hvert element i en liste, fx en tabelrække pr. bil."],
@@ -2849,7 +3248,7 @@ const SYSTEMUDVIKLING_CARDS = deck("su", [
   ["Scrum", "Hvad er de fem Scrum-værdier?", "Commitment, fokus, åbenhed, respekt og mod."],
   ["Scrum", "Hvilke events har Scrum?", "Sprinten, Sprint Planning, Daily Scrum, Sprint Review og Sprint Retrospective."],
   ["Scrum", "Hvilke artefakter har Scrum, og hvad er deres commitments?", "Product Backlog (Product Goal), Sprint Backlog (Sprint Goal) og Increment (Definition of Done)."],
-  ["Scrum", "Hvad indeholder Product Backlog hos jer?", "User stories, use cases og generelle opgaver, prioriteret som P0 eller P1 og nedbrudt i tasks."],
+  ["Scrum", "Hvad indeholder Product Backlog hos jer?", "User stories, prioriteret som P0 eller P1 og delt op i tasks, én user story ad gangen."],
   ["Scrum", "Hvad er Sprint Backlog?", "De backlog-elementer, teamet har valgt til sprinten, plus planen for at levere dem."],
   ["Scrum", 'Hvad er "frozen zone" i en sprint?', "Når sprinten er startet, ændres dens indhold ikke. Nyt arbejde venter til næste sprint."],
   ["Scrum", "Hvad er Daily Scrum?", "Et kort stående møde (max 15 min): hvad har jeg lavet, hvad laver jeg nu, og er der problemer?"],
@@ -2866,6 +3265,12 @@ const SYSTEMUDVIKLING_CARDS = deck("su", [
   ["Estimering", "Hvad kunne three-point estimering have hjulpet jer med?", "At synliggøre usikkerheden i de enkelte tasks. I sprint 2 overvurderede I, hvor meget I kunne nå."],
   ["Projektforløb", "Hvorfor startede I forfra i sprint 1?", "Databasen havde 14 tabeller og var blevet for kompleks pga. for meget AI. I lavede en enklere database med 9 tabeller og en kodebase, alle kunne forklare."],
   ["Projektforløb", "Hvordan undgik I deadlocks i opgavefordelingen?", "Med block-funktionen på GitHub-boardet: man kunne kun tage tasks, der ikke afhang af ufærdigt arbejde."],
+  ["Projektforløb", "Hvad er jeres problemformulering?", "Hvordan kan vi designe, udvikle og teste et internt informationssystem til Bilabonnement.dk, der erstatter Excel, understøtter bilens rejse og opfylder de tre medarbejdergruppers krav?"],
+  ["Projektforløb", "Hvad har I afgrænset jer fra?", "Integration med bookingsystemet, indkøb og salg af biler, automatiske alarmer og statusskift samt udsendelse af skadesrapport og slutopgørelse."],
+  ["Projektforløb", "Hvordan har I brugt AI i projektet?", "Til sparring, rapport, kodeforslag, fejlsøgning og unit tests. I har vurderet forslagene mod casens krav og pensum, taget beslutningerne selv og har ansvaret."],
+  ["Projektforløb", "Hvad var resultatet af sprint 2?", "Et system, man kunne klikke rundt i, med de fleste minimumskrav. To user stories blev ikke færdige, og design, fejlhåndtering, statistik og rolleadgang manglede."],
+  ["Projektforløb", "Hvad var resultatet af sprint 3?", "Alle user stories var færdige: minimumskravene, roller, statistik, sortering, søgning og et design efter gestaltlovene og golden rules."],
+  ["Projektforløb", "Hvad ville I gøre anderledes næste gang?", "Planlægge bedre fra starten og aftale, hvordan AI må bruges i gruppen. Det kostede tid at kassere koden i sprint 1, men nu forstår alle kodebasen."],
   ["Kanban", "Hvad er forskellen på Kanban og Scrum?", "Kanban har ingen faste sprints, men et kontinuerligt flow, begrænset WIP og møder efter behov. Scrum har tidsbokse og låst indhold i sprinten."],
   ["Kanban", "Hvad er WIP-limit?", "En grænse for hvor mange opgaver der må være i gang i en kolonne, så man gør ting færdige frem for at starte nye."],
   ["Kanban", "Hvad er lead time og cycle time?", "Lead time: fra opgaven oprettes, til den er leveret. Cycle time: fra arbejdet starter, til det er færdigt."],
@@ -2875,16 +3280,21 @@ const SYSTEMUDVIKLING_CARDS = deck("su", [
   ["Krav", "Hvad er casens tre minimumskrav?", "Dataregistrering opretter lejeaftaler. Skade og udbedring registrerer fejl og mangler med pris på tilbageleverede biler. Forretningsudviklere ser antal udlejede biler og samlet pris."],
   ["Krav", "Hvad er forskellen på minimumskrav og MVP hos jer?", "Minimumskravene er det, Bilabonnement beder om. MVP'en omfatter også de understøttende funktioner, der skal til for en brugbar prototype, fx login og opret bil."],
   ["Krav", "Hvad står FURPS+ for?", "Functionality, Usability, Reliability, Performance, Supportability + design-, implementerings-, interface- og fysiske krav."],
-  ["Krav", "Hvad dækker S – Supportability i FURPS+?", "Hvor let systemet er at vedligeholde, teste, installere og videreudvikle. Hos jer: andre end gruppen skal kunne køre og udvikle systemet."],
-  ["Krav", "Hvad dækker R – Reliability i jeres FURPS+?", 'Systemet skal forhindre forkerte data, fordi casen siger, at "helst intet må gå galt": ingen dobbeltbooking og ingen tabte data.'],
+  ["Krav", "Hvad dækker S – Supportability i FURPS+?", "Hvor let systemet er at installere, teste og videreudvikle. Hos jer: kan køres på target-computeren, README, DDL- og DML-scripts, unit tests og lagdelt arkitektur."],
+  ["Krav", "Hvad dækker R – Reliability i jeres FURPS+?", "Systemet skal forhindre forkerte data: inputvalidering, højst én skadesrapport pr. lejeaftale, ingen dobbeltbooking, et fast statusflow og transaktioner, så data ikke bliver halvt gemt."],
   ["Krav", "Hvad er CRUD?", "Create, Read, Update, Delete: de fire grundoperationer på data (INSERT, SELECT, UPDATE, DELETE)."],
   ["Krav", "Hvad er en CRUD-analyse god til?", "At sikre, at alle nødvendige operationer er dækket for hver entitet, og at designe skærme og funktioner systematisk."],
+  ["Krav", "Hvad er jeres P-krav (Performance) i FURPS+?", "Flere medarbejdere skal kunne arbejde samtidig uden at overskrive hinandens data. Bilens række låses ved booking med `SELECT ... FOR UPDATE`."],
+  ["Krav", "Hvad dækker plusset i jeres FURPS+?", "Krav til design og implementering fra opgaven: Java med Spring Boot, MySQL med mindst 4 tabeller via JdbcTemplate, F26A i `application.properties`, public GitHub og demobruger."],
+  ["Krav", 'Hvordan har I tolket casens "sammenlagt pris på nuværende udlejede biler"?', "Som summen af månedspriserne for de aktive lejeaftaler, altså den løbende indtægt. Det kunne også betyde bilernes indkøbspris og bør afklares med Bilabonnement."],
   ["User stories", "Hvad er formen på en user story?", '"Som [brugertype] vil jeg [handling], så [værdi/formål]".'],
   ["User stories", "Hvad står INVEST for?", "Independent, Negotiable, Valuable, Estimable, Small, Testable."],
   ["User stories", "Hvad betyder Small i INVEST?", "Storyen skal kunne laves inden for én sprint. Store stories (epics) deles op."],
   ["User stories", "Hvad er acceptkriterier?", "Konkrete betingelser, der afgør, om en story er færdig. De kan skrives som Given-When-Then og bruges som grundlag for test cases."],
   ["User stories", "Hvilke user stories dækker de tre minimumskrav?", "US-01 Opret lejekontrakt, US-03 Registrér skader og US-11 Se udlejningstal."],
   ["User stories", "Hvad er forskellen på P0 og P1 i jeres backlog?", "P0 er absolut nødvendigt for at systemet virker. P1 bidrager væsentligt, men er ikke kritisk for de grundlæggende krav."],
+  ["User stories", "Hvilke acceptkriterier har US-01 Opret lejekontrakt?", "Vælg kunde, ledig bil, afhentningssted, startdato og periode. Slutdato og månedspris beregnes. Manglende felter og overlap (med en måneds buffer) afvises. Kontrakten og bilens status gemmes."],
+  ["User stories", "Hvordan skaber I sporbarhed fra krav til test?", "Hver user story har nummererede acceptkriterier (fx AK-01.4), og hver testcase henviser til dem. De ni testcases dækker alle 16 acceptkriterier."],
   ["Use cases", "Hvad er en use case?", "En tekstbeskrivelse af en komplet interaktion mellem en aktør og systemet for at nå et mål. Det er analyse, ikke design."],
   ["Use cases", "Hvilke tre niveauer af use cases findes der?", "Brief (kort), casual (inkl. alternative forløb) og fully dressed (alt er med, fx interessenter, forudsætninger og efterbetingelser)."],
   ["Use cases", "Hvad er forskellen på primær, støttende og offstage aktør?", "Primær starter use casen og har målet. Støttende leverer en service til systemet. Offstage har interesse i resultatet, men deltager ikke."],
@@ -2903,6 +3313,7 @@ const SYSTEMUDVIKLING_CARDS = deck("su", [
   ["Klassediagram", "Hvad viser en stiplet pil i et klassediagram?", 'En afhængighed ("bruger midlertidigt"). Hos jer: `Car.status` er tekst, men værdierne kommer fra `CarStatus`.'],
   ["Klassediagram", "Hvad betyder -, + og # foran et felt?", "Synlighed: - private, + public, # protected."],
   ["Klassediagram", "Hvad er generalisering i UML?", "Arv: en lukket trekantpil fra subklassen til superklassen."],
+  ["Klassediagram", "Hvilke statusser kan `Contract.getStatus()` give?", "Upcoming (ikke startet), Active, Completed (bilen er returneret) og Canceled. De beregnes ud fra datoerne og gemmes ikke."],
   ["Aktivitetsdiagram", "Hvad viser et aktivitetsdiagram?", "En proces trin for trin med beslutninger og parallelle forløb. Jeres viser bilens rejse fra lejekontrakt til tilbagelevering og skaderegistrering."],
   ["Aktivitetsdiagram", "Hvad er notationen i et aktivitetsdiagram?", "Fyldt cirkel = start, cirkel i cirkel = slut, afrundet boks = aktivitet, diamant = beslutning/merge, tyk streg = fork/join, [ ] = guard."],
   ["Aktivitetsdiagram", "Hvad bruges swimlanes til?", "At vise, hvem der har ansvaret for hver aktivitet, fx dataregistrering eller skade og udbedring."],
@@ -2932,7 +3343,7 @@ const SYSTEMUDVIKLING_CARDS = deck("su", [
   ["Normalisering", "Hvad er en insert-anomali?", "Man kan ikke gemme en oplysning uden andre data. Fx kan et nyt postnummer ikke gemmes, før der findes en kunde med det."],
   ["Normalisering", "Hvad er en update-anomali?", "Samme data står flere steder, og man får kun rettet nogle af dem. Fx samme postnummer med to forskellige bynavne."],
   ["Normalisering", "Hvad er en delete-anomali?", "Man mister mere end ønsket ved sletning. Fx forsvinder byen for et postnummer, når den sidste kunde med det slettes."],
-  ["Normalisering", "Hvilken bevidst undtagelse fra 3NF har I?", "`brand` og `model` ligger i `car`. Mærket gentages for hver bil, men det gør oprettelse enkel, og casen kræver ingen mærkeliste."],
+  ["Normalisering", "Hvilken bevidst undtagelse fra 3NF har I?", "`brand` og `model` ligger i `car`, selv om mærket afhænger af modellen. Det gør oprettelse af biler enkel, og casen kræver ikke en liste over mærker."],
   ["Normalisering", "Hvad handler BCNF, 4NF og 5NF om?", "BCNF: strengere 3NF. 4NF: ingen uafhængige flerværdige fakta i samme række. 5NF: en post må ikke kunne genskabes af mindre posttyper."],
   // --- Design: MVC og GRASP ---
   ["MVC", "Hvad laver hver af de tre dele i MVC?", "Model holder data, View viser dem, og Controller modtager brugerens handlinger, kalder logikken og vælger view."],
@@ -2991,12 +3402,22 @@ const SYSTEMUDVIKLING_CARDS = deck("su", [
   ["Test", "Hvad indeholder en test case?", "Id, krav eller acceptkriterie, forudsætninger, trin, testdata, forventet resultat, faktisk resultat og status."],
   ["Test", "Hvilke teststatusser brugte I?", "Bestået, fejlet og blokeret (en anden fejl forhindrede testen)."],
   ["Test", "Hvad viste jeres funktionstest efter gentest?", "Alle ni testcases bestod ved deres seneste kørsel. De første kørsler fandt to fejl: tomt bilfelt og en fremtidig aftale i statistikken."],
-  ["Test", "Hvorfor var bilfeltet tomt i TC-01?", "`carRowMapper` overførte ikke bilens status til `Car`-objektet, så formularen viste ingen ledige biler (GitHub-issue #271, P0)."],
+  ["Test", "Hvorfor var bilfeltet tomt i TC-01?", "`carRowMapper` overførte ikke bilens status til `Car`-objektet, så formularen viste ingen ledige biler (GitHub-issue #271, P0). Nu sætter `findAllCars()` statussen med `car.setStatus(...)`."],
   ["Test", "Hvad er cyklomatisk kompleksitet?", "Antal uafhængige stier gennem koden og dermed en øvre grænse for antal tests, der skal til for at køre alle sætninger."],
   ["Test", "Hvordan beregnes cyklomatisk kompleksitet?", "V(G) = E − N + 2 (kanter − knuder + 2), V(G) = P + 1 (beslutningsknuder + 1) eller antal regioner i flowgrafen."],
-  ["Test", "Hvad viste jeres måling af kompleksitet?", "PMD målte 322 metoder. 318 holdt kravet om højst 10. Fire metoder lå på 14–15."],
-  ["Test", "Hvad er Lighthouse, og hvad fik I?", "Et værktøj i Chrome, der måler performance, tilgængelighed og best practices. Tre sider fik 100, 100 og 96."],
-  ["Test", "Hvad er Matrix Reloaded?", "Et IntelliJ-plugin, der måler cyklomatisk kompleksitet."]
+  ["Test", "Hvad viste jeres måling af kompleksitet?", "PMD målte 322 metoder, og 318 holdt kravet om højst 10. Fire lå på 14–15: `updateContract()`, `validateRequiredFields()`, `validateCarDetails()` og `createUser()`. De bør deles op."],
+  ["Test", "Hvad er Lighthouse, og hvad fik I?", "Et værktøj i Chrome, der måler performance, tilgængelighed og best practices. Tre sider fik 100, 100 og 96. Testen kørte på localhost, så den siger ikke noget om hastigheden i produktion."],
+  ["Test", "Hvad er Matrix Reloaded?", "Et IntelliJ-plugin, der måler cyklomatisk kompleksitet."],
+  ["Test", "Hvordan kunne prisberegningen bestå sin unit test, når TC-01 fejlede?", "Mockito leverede bilens status i unit testen. I browseren kom bilerne fra databasen, og der lå fejlen. Derfor skal man have både unit tests og funktionstest."],
+  ["Test", "Hvilken kendt fejl er der, hvis en skadesrapport afsluttes for sent?", "Er bilen i mellemtiden gjort klar og udlejet igen, skifter den til UNDER_REPAIR. Systemet burde tjekke bilens aktuelle status først."],
+  ["Forretningsregler", "Hvordan beregnes månedsprisen?", "Bilen antages at være 70 % af grundprisen værd efter 36 måneder. Værditabet på 30 % fordeles på 36 måneder, og der lægges 30 % oveni. Rabat: 0 % ved 3, 5 % ved 6 og 10 % ved 12 måneder."],
+  ["Forretningsregler", "En bil har grundprisen 144.000 kr. Hvad er månedsprisen ved 3, 6 og 12 måneder?", "144.000 × 0,30 / 36 × 1,30 = 1.560 kr. Med 5 % rabat 1.482 kr. og med 10 % rabat 1.404 kr.", "1.560 1.482 1.404"],
+  ["Forretningsregler", "Hvorfor er der en måneds buffer mellem to lejeaftaler på samme bil?", "Så der er tid til klargøring og eventuel reparation mellem to kunder."],
+  ["Forretningsregler", "Hvornår sættes bilen til RENTED, og hvilken begrænsning giver det?", "Med det samme, hvis kontrakten starter inden for fire måneder. Starter den senere, skifter status ikke automatisk. Formularen viser kun AVAILABLE, så en udlejet bil kan ikke bookes til senere."],
+  ["Forretningsregler", "Hvornår er en kontrakt aktiv hos jer?", "Fra startdatoen, til returneringen er registreret, medmindre den er annulleret. Den planlagte slutdato stopper den ikke, så en bil, der afleveres for sent, tæller stadig som udlejet."],
+  ["Forretningsregler", "Hvornår kan en kontrakt annulleres, og hvad sker der så?", "Kun før den er startet. `canceled_at` får et tidspunkt, og bilen bliver AVAILABLE, medmindre en anden kontrakt starter inden for fire måneder. En startet kontrakt afsluttes med en aflevering."],
+  ["Forretningsregler", "Hvad registreres ved aflevering af en bil?", "Afleveringsdato og kilometerstand, som ikke må være lavere end bilens nuværende. Bilen får status RETURNED, så der kan laves en skadesrapport."],
+  ["Forretningsregler", "Hvorfor slettes en kunde ikke, og hvem kan anonymiseres?", "Kun kunder uden kontrakter kan anonymiseres: navn, e-mail og telefon overskrives. Kontrakterne skal gemmes af hensyn til bogføringen."]
 ]);
 
 /* ===== src/data/flashcards/teknologi.ts ===== */
@@ -3012,6 +3433,8 @@ const TEKNOLOGI_CARDS = deck("tek", [
   ["Database", "Hvorfor er CHECK på `repair_cost` nyttig, når servicen også tjekker prisen?", "Databasen afviser også forkerte data, der indsættes direkte med SQL uden om applikationen."],
   ["Database", "Hvorfor gemmes bilens status i `car_status_log` og ikke i `car`?", "Hvert skift bliver en ny række med tidspunkt, så hele bilens historik bevares. Den nuværende status er den nyeste række."],
   ["Database", "Hvorfor sorterer I statusloggen på `changed_at DESC, id DESC`?", "Har to rækker samme tidspunkt, afgør det stigende id, hvilken der er nyest."],
+  ["Database", "Hvad er JDBC, og hvad er MySQL Connector/J?", "JDBC er Javas standard for at tale med databaser. Connector/J er driveren, der oversætter til MySQL. `JdbcTemplate` ligger ovenpå og gør det lettere at bruge."],
+  ["Database", "Hvorfor valgte I MySQL til bilens rejse?", "Data hænger sammen: kontrakten peger på kunde og bil, og skadesrapporten på kontrakten. Fremmednøgler sikrer, at det, der peges på, findes."],
   ["SQL", "Hvad er forskellen på INNER JOIN og LEFT JOIN?", "INNER JOIN giver kun rækker med match i begge tabeller. LEFT JOIN beholder alle rækker fra venstre tabel, med NULL hvor der ikke er match."],
   ["SQL", "Hvad er forskellen på WHERE og HAVING?", "WHERE filtrerer rækker før grupperingen. HAVING filtrerer grupper efter GROUP BY, fx `HAVING COUNT(*) > 1`."],
   ["SQL", "Hvad er en subquery?", "En SELECT inde i en anden forespørgsel, fx `WHERE base_price > (SELECT AVG(base_price) FROM car)`."],
@@ -3037,10 +3460,10 @@ const TEKNOLOGI_CARDS = deck("tek", [
 
 /* ===== src/data/flashcards/index.ts ===== */
 const SUBJECTS = [
-  { id: "prog", name: "Programmering", ects: 30, chapters: "Kap. 7 Implementering", reportShare: 5644 / 68081 },
-  { id: "su", name: "Systemudvikling", ects: 15, chapters: "Kap. 3 Systemkrav, 4 Scrum, 5 Systemdesign, 8 Test", reportShare: 42556 / 68081 },
-  { id: "ito", name: "IT- og forretningsudvikling", ects: 10, chapters: "Kap. 2 IT- og forretningsudvikling", reportShare: 13329 / 68081 },
-  { id: "tek", name: "Teknologi", ects: 5, chapters: "Kap. 6 Teknologi", reportShare: 6552 / 68081 }
+  { id: "prog", name: "Programmering", ects: 30, chapters: "Kap. 7 Implementering", reportShare: 5682 / 85593 },
+  { id: "su", name: "Systemudvikling", ects: 15, chapters: "Kap. 3 Systemkrav, 4 Scrum, 5 Systemdesign, 8 Test", reportShare: 56272 / 85593 },
+  { id: "ito", name: "IT- og forretningsudvikling", ects: 10, chapters: "Kap. 2 IT- og forretningsudvikling", reportShare: 15831 / 85593 },
+  { id: "tek", name: "Teknologi", ects: 5, chapters: "Kap. 6 Teknologi", reportShare: 7808 / 85593 }
 ];
 const TOTAL_ECTS = SUBJECTS.reduce((s, x) => s + x.ects, 0);
 function targetShare(subject) {
@@ -3196,7 +3619,7 @@ function stem(word) {
   return word;
 }
 function words(text) {
-  const found = text.replace(/`/g, " ").match(/[A-Za-z0-9ÆØÅæøåéü_]+/g) ?? [];
+  const found = text.replace(/`/g, " ").replace(/(\d)\.(?=\d{3}\b)/g, "$1").match(/[A-Za-z0-9ÆØÅæøåéü_]+/g) ?? [];
   return found.filter((w) => !STOP.has(w.toLowerCase()) && (w.length > 1 || /\d/.test(w))).map((w) => [stem(w.toLowerCase()), w]);
 }
 function terms(text) {
@@ -3510,6 +3933,8 @@ class FlashcardView {
   id = "flash";
   name = "Flash cards";
   title = "Flash cards";
+  sign = "?";
+  blurb = `${FLASHCARDS.length} kort om rapporten og pensum. Vælg ét fag eller alle, og få dit svar vurderet.`;
   intro = "Rapporten og pensum for 2. semester. Skriv dit svar og få det vurderet, eller vend kortet direkte. Sig ærligt, om du kunne svaret. Dem du ikke kunne, kan du øve igen.";
   usesProgressLine = true;
   showsSchema = false;
@@ -3517,8 +3942,8 @@ class FlashcardView {
   ref;
   session;
   answer;
-  tabCount() {
-    return `${this.session.knownCount(FLASHCARDS)}/${FLASHCARDS.length}`;
+  progress() {
+    return { done: this.session.knownCount(FLASHCARDS), total: FLASHCARDS.length };
   }
   status() {
     const deck = this.session.deck;
@@ -3632,6 +4057,43 @@ class FlashcardView {
         this.update();
       }
     }, "Kort");
+  }
+}
+
+/* ===== src/ui/views/HomeView.ts ===== */
+class HomeView {
+  constructor(host, groups, lastPlayed, open) {
+    this.groups = groups;
+    this.lastPlayed = lastPlayed;
+    this.root.className = "home";
+    host.appendChild(this.root);
+    this.root.onclick = (ev) => {
+      const b = ev.target.closest("button[data-view]");
+      if (b) open(b.dataset.view);
+    };
+  }
+  id = "home";
+  name = "Start";
+  sign = "";
+  blurb = "";
+  title = "Hvad vil du øve?";
+  intro = "Vælg et spil. Dit fremskridt gemmes i browseren, så du kan fortsætte, hvor du slap.";
+  usesProgressLine = false;
+  showsSchema = false;
+  root = document.createElement("div");
+  progress() {
+    return null;
+  }
+  status() {
+    const all = this.groups.flatMap((g) => g.games).map((v) => v.progress()).filter((p) => p !== null);
+    return `${all.reduce((n, p) => n + p.done, 0)} af ${all.reduce((n, p) => n + p.total, 0)} klaret`;
+  }
+  show() {
+    this.root.innerHTML = this.groups.map((g) => `<section><h2>${esc(g.name)}</h2><div class="games">${g.games.map((v) => this.game(v)).join("")}</div></section>`).join("");
+  }
+  game(v) {
+    const p = v.progress();
+    return `<button class="game" data-view="${v.id}"><span class="game-sign mono" aria-hidden="true">${esc(v.sign)}</span><span class="game-name">${esc(v.name)}</span><span class="game-blurb">${esc(v.blurb)}</span>` + (p ? `<span class="meter"><i style="width:${100 * p.done / p.total}%"></i></span><span class="game-count">${p.done} af ${p.total} klaret</span>` : "") + (v.id === this.lastPlayed() ? '<span class="badge">Sidst spillet</span>' : "") + "</button>";
   }
 }
 
@@ -3768,6 +4230,8 @@ class QuizView {
     this.id = category.id;
     this.name = category.name;
     this.title = "Quiz: " + category.name;
+    this.sign = category.sign;
+    this.blurb = category.intro;
     this.intro = esc(category.intro) + " Tre svarmuligheder, ét rigtigt.";
     this.session = new QuizSession(category, ctx.store.quiz(category.id));
     const m = mount(host, template$2);
@@ -3797,14 +4261,16 @@ class QuizView {
   id;
   name;
   title;
+  sign;
+  blurb;
   intro;
   usesProgressLine = true;
   showsSchema = false;
   root;
   ref;
   session;
-  tabCount() {
-    return `${this.session.correctCount}/${this.session.category.questions.length}`;
+  progress() {
+    return { done: this.session.correctCount, total: this.session.category.questions.length };
   }
   status() {
     return `${this.session.correctCount} rigtige af ${this.session.answeredCount} besvarede · ${this.session.category.questions.length} spørgsmål`;
@@ -3925,6 +4391,8 @@ class SandboxView {
   id = "sandbox";
   name = "Sandkasse";
   title = "Sandkasse";
+  sign = ";";
+  blurb = "Fri SQL på hele databasen. Prøv dig frem, og nulstil, når du vil.";
   intro = "Fri SQL mod hele databasen. Ingen opgaver og intet tjek.";
   usesProgressLine = false;
   showsSchema = true;
@@ -3952,8 +4420,8 @@ class SandboxView {
       this.ref("out").innerHTML = "";
     };
   }
-  tabCount() {
-    return "";
+  progress() {
+    return null;
   }
   status() {
     return this.db ? "Fri SQL" : "Indlæser SQLite …";
@@ -4059,7 +4527,7 @@ const EXERCISES = [
   {
     id: "sql08",
     level: 1,
-    title: "Aktive kontrakter",
+    title: "Åbne kontrakter",
     task: "Vis <code>id</code>, <code>car_id</code> og <code>start_date</code> for kontrakter, der hverken er returneret eller annulleret.",
     tables: "contract",
     solution: "SELECT id, car_id, start_date FROM contract WHERE car_return_date IS NULL AND canceled_at IS NULL;",
@@ -4074,6 +4542,15 @@ const EXERCISES = [
     solution: "SELECT brand, model, year, mileage FROM car ORDER BY year DESC, mileage ASC LIMIT 3;",
     hint: "Sortér på to kolonner og brug <code>LIMIT 3</code>.",
     ordered: true
+  },
+  {
+    id: "sql44",
+    level: 1,
+    title: "Månedspris",
+    task: "Vis <code>license_plate</code> og månedsprisen ved 3 måneders leje for hver bil: <code>base_price</code> × 0,30 / 36 × 1,30, afrundet til 2 decimaler.",
+    tables: "car",
+    solution: "SELECT license_plate, ROUND(base_price * 0.30 / 36 * 1.30, 2) FROM car;",
+    hint: "Man kan regne i SELECT: <code>ROUND(base_price * 0.30 / 36 * 1.30, 2)</code>. SQL bruger punktum som komma. Det er samme formel som <code>calculateMonthlyPrice()</code>."
   },
   {
     id: "sql10",
@@ -4218,8 +4695,8 @@ const EXERCISES = [
   {
     id: "sql25",
     level: 3,
-    title: "Biler uden aktiv kontrakt",
-    task: "Vis <code>license_plate</code>, <code>brand</code> og <code>model</code> for biler, der ikke har en aktiv kontrakt (en der hverken er returneret eller annulleret).",
+    title: "Biler uden åben kontrakt",
+    task: "Vis <code>license_plate</code>, <code>brand</code> og <code>model</code> for biler, der ikke har en åben kontrakt (en, der hverken er returneret eller annulleret).",
     tables: "car, contract",
     solution: "SELECT car.license_plate, car.brand, car.model FROM car LEFT JOIN contract ON contract.car_id = car.id AND contract.car_return_date IS NULL AND contract.canceled_at IS NULL WHERE contract.id IS NULL;",
     hint: "Samme mønster som kunder uden kontrakt, men betingelserne om retur og annullering skal stå i <code>ON</code>. Står de i WHERE, forsvinder bilerne uden match."
@@ -4300,10 +4777,19 @@ const EXERCISES = [
     hint: "<code>WHERE repair_cost = (SELECT MAX(…) …)</code>. ORDER BY + LIMIT 1 virker også."
   },
   {
+    id: "sql45",
+    level: 4,
+    title: "Udlejede biler (US-11)",
+    task: "Hvor mange biler er udlejet den 2026-12-10? Tæl de aktive kontrakter: startet og hverken returneret eller annulleret.",
+    tables: "contract",
+    solution: "SELECT COUNT(*) FROM contract WHERE start_date <= '2026-12-10' AND car_return_date IS NULL AND canceled_at IS NULL;",
+    hint: "Tæl ikke biler med status RENTED: de kan have en kontrakt, der først starter senere. Det var fejlen i TC-05."
+  },
+  {
     id: "sql34",
     level: 4,
-    title: "KPI: månedlig indtægt",
-    task: "Hvad er den samlede månedlige indtægt fra kontrakter, der er i gang den 2026-12-10? (startet, ikke returneret, ikke annulleret)",
+    title: "Månedlig indtægt (US-11)",
+    task: "Hvad er summen af <code>monthly_price</code> for de kontrakter, der er aktive den 2026-12-10? Aktiv = startet og hverken returneret eller annulleret.",
     tables: "contract",
     solution: "SELECT SUM(monthly_price) FROM contract WHERE start_date <= '2026-12-10' AND car_return_date IS NULL AND canceled_at IS NULL;",
     hint: "Tre betingelser. Datoer kan sammenlignes som tekst: <code>start_date <= '2026-12-10'</code>."
@@ -4317,6 +4803,15 @@ const EXERCISES = [
     solution: "SELECT id, start_date, DATE_ADD(start_date, INTERVAL period MONTH) AS end_date FROM contract ORDER BY id;",
     hint: "MySQL: <code>DATE_ADD(start_date, INTERVAL period MONTH)</code>.",
     ordered: true
+  },
+  {
+    id: "sql46",
+    level: 4,
+    title: "Overlap med buffer",
+    task: "Bil 25 ønskes udlejet fra 2027-05-20 til 2027-08-20. Vis <code>id</code>, <code>start_date</code> og <code>period</code> for de åbne kontrakter, der spærrer, når der skal være en måneds buffer på begge sider.",
+    tables: "contract",
+    solution: "SELECT id, start_date, period FROM contract WHERE car_id = 25 AND canceled_at IS NULL AND car_return_date IS NULL AND start_date < DATE_ADD('2027-08-20', INTERVAL 1 MONTH) AND DATE_ADD(start_date, INTERVAL period + 1 MONTH) > '2027-05-20';",
+    hint: "Som <code>hasOverlappingContract()</code>: to perioder overlapper, når den ene starter, før den anden slutter, og omvendt. Læg bufferen til slutdatoen: <code>DATE_ADD(start_date, INTERVAL period + 1 MONTH)</code>."
   },
   {
     id: "sql36",
@@ -4472,7 +4967,7 @@ class SqlView {
     const sql = this.ref("sql");
     editorKeys(sql, () => this.run());
     sql.addEventListener("input", () => {
-      this.progress.drafts[this.current.id] = sql.value;
+      this.saved.drafts[this.current.id] = sql.value;
       this.ctx.store.save();
     });
     this.ref("run").onclick = () => this.run();
@@ -4486,6 +4981,8 @@ class SqlView {
   id = "sql";
   name = "SQL-træner";
   title = "SQL-træner";
+  sign = "SELECT";
+  blurb = `${EXERCISES.length} opgaver på jeres egen database. Du skriver SQL og får svaret rettet med det samme.`;
   intro = `Opgaver på jeres 9 tabeller fra <span class="mono">createDB.sql</span> med data fra <span class="mono">initData.sql</span> (${EXERCISES.length} opgaver).`;
   usesProgressLine = true;
   showsSchema = true;
@@ -4493,20 +4990,20 @@ class SqlView {
   ref;
   grader = null;
   wanted = null;
-  get progress() {
+  get saved() {
     return this.ctx.store.state.sql;
   }
   get current() {
-    return EXERCISES.find((e) => e.id === this.progress.current) ?? EXERCISES[0];
+    return EXERCISES.find((e) => e.id === this.saved.current) ?? EXERCISES[0];
   }
-  tabCount() {
-    return `${this.solvedCount}/${EXERCISES.length}`;
+  progress() {
+    return { done: this.solvedCount, total: EXERCISES.length };
   }
   status() {
     return this.grader ? `${this.solvedCount} / ${EXERCISES.length} løst` : "Indlæser SQLite …";
   }
   get solvedCount() {
-    return EXERCISES.filter((e) => this.progress.solved.includes(e.id)).length;
+    return EXERCISES.filter((e) => this.saved.solved.includes(e.id)).length;
   }
   ready(sql) {
     this.grader = new ExerciseGrader(sql);
@@ -4514,12 +5011,12 @@ class SqlView {
   }
   show() {
     const e = this.current;
-    this.progress.current = e.id;
+    this.saved.current = e.id;
     this.ref("level").textContent = LEVELS.find((l) => l.id === e.level).name;
     this.ref("tables").innerHTML = `Tabeller: <span class="mono">${esc(e.tables)}</span>`;
     this.ref("title").textContent = e.title;
     this.ref("task").innerHTML = e.task;
-    this.ref("sql").value = this.progress.drafts[e.id] ?? "";
+    this.ref("sql").value = this.saved.drafts[e.id] ?? "";
     this.ref("hintbox").hidden = this.ref("expected").hidden = true;
     verdict(this.ref("verdict"), "");
     this.ref("out").innerHTML = this.ref("expout").innerHTML = "";
@@ -4529,7 +5026,7 @@ class SqlView {
     insertAtCursor(this.ref("sql"), text);
   }
   renderLine() {
-    const solved = this.progress.solved;
+    const solved = this.saved.solved;
     this.ctx.line.render(LEVELS.map((level) => {
       const list = EXERCISES.filter((e) => e.level === level.id);
       return {
@@ -4544,7 +5041,7 @@ class SqlView {
         }))
       };
     }), { step: (id) => {
-      this.progress.current = id;
+      this.saved.current = id;
       this.ctx.changed();
       this.show();
     } }, "Opgaver");
@@ -4570,7 +5067,7 @@ class SqlView {
     this.wanted = g.wanted;
     out.innerHTML = (g.mine.columns.length ? resultTable(g.mine, "Dit resultat") : `<p class="cnt">${g.changed} række(r) ændret i seneste sætning.</p>`) + (g.check ? resultTable(g.check, `Kontrol <span class="mono">${esc(e.check)}</span>`) : "");
     if (g.correct) {
-      if (!this.progress.solved.includes(e.id)) this.progress.solved.push(e.id);
+      if (!this.saved.solved.includes(e.id)) this.saved.solved.push(e.id);
       verdict(v, "ok", "Korrekt!", e.check ? "Databasen ser ud, som den skal." : "Resultatet matcher løsningen.");
       this.ctx.changed();
       this.renderLine();
@@ -4586,7 +5083,8 @@ const KEY = "bilabonnement-eksamenstraening-v1";
 const emptyQuiz = () => ({ answers: {}, topic: "", pos: 0 });
 function fresh() {
   return {
-    view: "sql",
+    theme: "dark",
+    view: "",
     sql: { solved: [], drafts: {}, current: "" },
     quiz: {},
     flash: { subject: "all", marks: {}, topic: "", pos: 0, shuffled: false, ai: false, seed: 1 }
@@ -4637,12 +5135,20 @@ class App {
       this.renderChrome();
     } };
     const host = byId("views");
-    this.views = [
-      new SqlView(host, ctx),
-      ...QUIZ_CATEGORIES.map((c) => new QuizView(host, c, ctx)),
-      new FlashcardView(host, ctx),
-      new SandboxView(host, ctx)
-    ];
+    const sql = new SqlView(host, ctx), flash = new FlashcardView(host, ctx), sandbox = new SandboxView(host, ctx);
+    const quizzes = QUIZ_CATEGORIES.map((c) => new QuizView(host, c, ctx));
+    const home = new HomeView(
+      host,
+      [{ name: "Øvelser", games: [sql, flash, sandbox] }, { name: "Quiz", games: quizzes }],
+      () => store.state.view,
+      (id) => this.open(id)
+    );
+    this.views = [home, sql, ...quizzes, flash, sandbox];
+    new ThemeToggle(byId("theme"), { get: () => store.state.theme, set: (theme) => {
+      store.state.theme = theme;
+      store.save();
+    } });
+    byId("home").onclick = () => this.open(home.id);
     this.schema = new SchemaPanel(byId("schema"), (text) => this.active.insert?.(text));
     byId("ddl").textContent = SCHEMA_SQL;
     byId("tabs").onclick = (ev) => {
@@ -4653,15 +5159,17 @@ class App {
       if (ev.target.closest("textarea, input, select") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       this.active.onKey?.(ev);
     });
-    this.active = this.views.find((v) => v.id === store.state.view) ?? this.views[0];
-    this.open(this.active.id);
+    this.active = home;
+    this.open(home.id);
   }
   views;
   schema;
   active;
   open(id) {
     this.active = this.views.find((v) => v.id === id) ?? this.views[0];
-    this.store.state.view = this.active.id;
+    const isHome = this.active === this.views[0];
+    if (!isHome) this.store.state.view = this.active.id;
+    byId("nav").hidden = isHome;
     for (const v of this.views) v.root.hidden = v !== this.active;
     const line = byId("listwrap");
     line.hidden = !this.active.usesProgressLine;
@@ -4672,6 +5180,8 @@ class App {
     this.active.show();
     this.store.save();
     this.renderChrome();
+    byId("tabs").querySelector("[aria-current=true]")?.scrollIntoView({ block: "nearest", inline: "center" });
+    scrollTo(0, 0);
   }
   /** sql.js er klar: giv det til fanerne og tegn ERD'et. */
   ready(sql) {
@@ -4687,8 +5197,8 @@ class App {
   }
   renderChrome() {
     byId("tabs").innerHTML = this.views.map((v) => {
-      const n = v.tabCount();
-      return `<li><button data-view="${v.id}" aria-current="${v === this.active}">${esc(v.name)}${n ? ` <small>${n}</small>` : ""}</button></li>`;
+      const p = v.progress();
+      return `<li><button data-view="${v.id}" aria-current="${v === this.active}">${esc(v.name)}${p ? ` <small>${p.done}/${p.total}</small>` : ""}</button></li>`;
     }).join("");
     byId("status").textContent = this.active.status();
   }
@@ -4697,9 +5207,30 @@ class App {
 /* ===== src/main.ts ===== */
 const app = new App();
 initSqlJs().then((sql) => app.ready(sql), (err) => app.failed(err));</script>
-  <style rel="stylesheet" crossorigin>/* Samme rolige forretningssystem som Bilabonnement-appens style.css:
-   --primary-color #2f6bc4, grå baggrund, hvide paneler, runde knapper. */
-:root{color-scheme:light;--primary-color:#2f6bc4;--background-color:#f0f1f3;--surface-color:#fff;--text-color:#1f2937;--border-color:#d5d9dd;--muted-color:#556b82;--border-radius:60px;--success-color:#15803d;--success-bg:#dcfce7;--info-color:#1d4ed8;--info-bg:#dbeafe;--warning-color:#7a3e0e;--warning-bg:#fdf1e7;--danger-color:#b42318;--danger-bg:#fee2e2;--dark-gray:#374151;--input-border-color:#c7ccd1;--divider-color:#e5e7eb;--hover-color:#f5f8fd}
+  <style rel="stylesheet" crossorigin>/* Alle farver ligger her. Mørkt tema er standard, lyst vælges med data-theme="light" på <html>.
+   *-color er til tekst og streger, *-fill er til flader med hvid tekst på. */
+:root{color-scheme:dark;
+--background-color:#11151b;--surface-color:#1a2028;--subtle-bg:#212832;--input-bg:#141920;--hover-color:#222b37;
+--text-color:#e4e9f0;--muted-color:#9fb0c3;--dark-gray:#c6d0db;
+--border-color:#2f3945;--input-border-color:#4a5866;--divider-color:#28313c;
+--primary-color:#7db0ff;--primary-fill:#2f6bc4;--primary-fill-hover:#3874cf;
+--success-color:#6fd694;--success-bg:#14301f;--success-border:#2a5c3c;--success-fill:#15803d;--success-fill-hover:#188f45;
+--info-color:#9cc3ff;--info-bg:#1b3050;--info-border:#31517f;
+--warning-color:#f2b98a;--warning-bg:#38281a;--warning-border:#6b4a2c;
+--danger-color:#ff9f95;--danger-bg:#3d1f1f;--danger-border:#7a3733;--danger-fill:#b42318;--danger-fill-hover:#c92a1e;
+--neutral-fill:#4a5666;--meter-bg:rgb(255 255 255 / 12%)}
+/* Samme rolige forretningssystem som Bilabonnement-appens style.css. */
+:root[data-theme=light]{color-scheme:light;
+--background-color:#f0f1f3;--surface-color:#fff;--subtle-bg:#f7f8f9;--input-bg:#fbfbfc;--hover-color:#f5f8fd;
+--text-color:#1f2937;--muted-color:#556b82;--dark-gray:#374151;
+--border-color:#d5d9dd;--input-border-color:#c7ccd1;--divider-color:#e5e7eb;
+--primary-color:#2f6bc4;--primary-fill:#2f6bc4;--primary-fill-hover:#24549c;
+--success-color:#15803d;--success-bg:#dcfce7;--success-border:#a7dcb9;--success-fill:#15803d;--success-fill-hover:#116a32;
+--info-color:#1d4ed8;--info-bg:#dbeafe;--info-border:#b7cdf5;
+--warning-color:#7a3e0e;--warning-bg:#fdf1e7;--warning-border:#f0c9a4;
+--danger-color:#b42318;--danger-bg:#fee2e2;--danger-border:#f3b4ae;--danger-fill:#b42318;--danger-fill-hover:#931c13;
+--neutral-fill:#374151;--meter-bg:rgb(0 0 0 / 8%)}
+:root{--border-radius:60px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--background-color);color:var(--text-color);overflow-x:clip}
@@ -4712,20 +5243,25 @@ button,select{font:inherit}
 .car-status-AVAILABLE{background:var(--success-bg);color:var(--success-color)}
 .car-status-RENTED{background:var(--info-bg);color:var(--info-color)}
 .car-status-RETURNED,.car-status-DAMAGED,.car-status-UNDER_REPAIR{background:var(--warning-bg);color:var(--warning-color)}
-.car-status-SOLD,.car-status-DISCHARGED{background:var(--dark-gray);color:#fff}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border:none;border-radius:var(--border-radius);background:var(--primary-color);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
-.btn:hover{background:#24549c}
+.car-status-SOLD,.car-status-DISCHARGED{background:var(--neutral-fill);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border:none;border-radius:var(--border-radius);background:var(--primary-fill);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--primary-fill-hover)}
 .btn:disabled{opacity:.45;cursor:default}
 .btn-secondary{background:var(--surface-color);color:var(--text-color);border:1px solid var(--border-color)}
 .btn-secondary:hover{background:var(--background-color)}
 .chip{min-height:30px;padding:4px 14px;border:1px solid var(--border-color);border-radius:999px;background:var(--surface-color);color:var(--text-color);font-size:13px;cursor:pointer}
 .chip:hover{background:var(--hover-color)}
 .chip small{margin-left:6px;color:var(--muted-color)}
-.chip[aria-pressed=true]{border-color:var(--primary-color);background:var(--info-bg);color:var(--primary-color)}
-.topbar{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;min-height:48px;padding:10px 24px 0;background:var(--surface-color);border-bottom:1px solid var(--border-color)}
-.logo{display:flex;align-items:center;gap:4px;padding:4px 8px 10px}
-.brand{font-size:13px;font-weight:500;color:#1d1d1f;padding-left:4px}
-.tabs{overflow-x:auto;flex:1 1 auto}
+.chip[aria-pressed=true]{border-color:var(--primary-color);background:var(--info-bg);color:var(--info-color)}
+.meter{display:block;height:8px;border-radius:999px;background:var(--meter-bg);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--primary-color);border-radius:inherit}
+.topbar{display:flex;align-items:center;gap:0 16px;flex-wrap:wrap;min-height:48px;padding:10px 24px 0;background:var(--surface-color);border-bottom:1px solid var(--border-color)}
+.logo{display:flex;align-items:center;gap:4px;padding:4px 8px 10px;border:0;background:none;color:var(--text-color);cursor:pointer}
+.logo svg{fill:currentColor}
+.theme{flex:none;margin:0 0 8px auto}
+.brand{font-size:13px;font-weight:500;padding-left:4px}
+@media(max-width:600px){.logo{flex:1;padding-left:0;text-align:left}.logo svg{width:74px;height:auto}}
+.tabs{overflow-x:auto;flex:1 1 100%}
 .tabs ul{display:flex;gap:32px;list-style:none;margin:0;padding:0 4px}
 .tabs li{flex:none}
 .tabs button{display:block;padding:14px 4px;border:0;background:none;color:var(--dark-gray);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;font-size:16px}
@@ -4753,56 +5289,67 @@ button,select{font:inherit}
 .stage-name small{font-weight:400;margin-left:6px}
 button.stage-name{display:block;border:0;padding:0;background:none;cursor:pointer}
 button.stage-name:hover,button.stage-name[aria-pressed=true]{color:var(--primary-color)}
-.stage-dots{display:flex;align-items:center;position:relative}
+.stage-dots{display:flex;width:fit-content;align-items:center;position:relative}
 .stage-dots::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:2px;background:var(--divider-color)}
 .stage-dots:has(> :only-child)::before{display:none}
 .step{position:relative;border:0;padding:2px;border-radius:50%;background:none;cursor:pointer}
 .dot{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--input-border-color);display:grid;place-items:center;background:var(--surface-color);color:var(--muted-color);font-size:11px;font-weight:600;transition:transform .15s}
-.dot.ok{color:#fff;background:var(--success-color);border-color:var(--success-color)}
-.dot.bad{color:#fff;background:var(--danger-color);border-color:var(--danger-color)}
+.dot.ok{color:#fff;background:var(--success-fill);border-color:var(--success-fill)}
+.dot.bad{color:#fff;background:var(--danger-fill);border-color:var(--danger-fill)}
 .step:hover .dot{border-color:var(--primary-color)}
-.step[aria-current=true] .dot{border:2px solid var(--primary-color);background:var(--info-bg);color:var(--primary-color);transform:scale(1.25)}
-.step[aria-current=true] .dot.ok{background:var(--success-color);color:#fff}
-.step[aria-current=true] .dot.bad{background:var(--danger-color);color:#fff}
+.step[aria-current=true] .dot{border:2px solid var(--primary-color);background:var(--info-bg);color:var(--info-color);transform:scale(1.25)}
+.step[aria-current=true] .dot.ok{background:var(--success-fill);color:#fff}
+.step[aria-current=true] .dot.bad{background:var(--danger-fill);color:#fff}
 .step:focus-visible{outline:3px solid var(--primary-color);outline-offset:1px}
 .scrollarrow{position:absolute;top:1px;bottom:1px;width:56px;border:0;display:flex;align-items:center;font-size:26px;line-height:1;color:var(--primary-color);cursor:pointer;padding:0 10px}
-.scrollarrow.left{left:1px;justify-content:flex-start;border-radius:8px 0 0 8px;background:linear-gradient(90deg,var(--surface-color) 55%,rgb(255 255 255 / 0))}
-.scrollarrow.right{right:1px;justify-content:flex-end;border-radius:0 8px 8px 0;background:linear-gradient(270deg,var(--surface-color) 55%,rgb(255 255 255 / 0))}
-.scrollarrow:hover{color:#24549c;font-weight:700}
+.scrollarrow.left{left:1px;justify-content:flex-start;border-radius:8px 0 0 8px;background:linear-gradient(90deg,var(--surface-color) 55%,transparent)}
+.scrollarrow.right{right:1px;justify-content:flex-end;border-radius:0 8px 8px 0;background:linear-gradient(270deg,var(--surface-color) 55%,transparent)}
+.scrollarrow:hover{font-weight:700}
 .scrollarrow:focus-visible{outline:3px solid var(--primary-color);outline-offset:-3px}
 .editor-view{min-height:540px}
 @media(max-width:900px){.editor-view{min-height:0}}
 .task{max-width:72ch;margin:0 0 18px;line-height:1.55}
-.ed{border:1px solid var(--input-border-color);border-radius:8px;overflow:hidden;background:#fbfbfc}
+.ed{border:1px solid var(--input-border-color);border-radius:8px;overflow:hidden;background:var(--input-bg)}
 .ed:focus-within{outline:1px solid var(--primary-color);border-color:var(--primary-color)}
 textarea{display:block;width:100%;min-height:170px;resize:vertical;border:0;background:transparent;color:var(--text-color);font-size:15px;line-height:1.6;padding:14px 16px;tab-size:4}
 textarea:focus{outline:none}
 .verdict{margin-top:16px;padding:10px 16px;border:1px solid;border-radius:var(--border-radius);font-size:15px;font-weight:600;display:none;align-items:center;gap:12px}
 .verdict::before{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;font-size:12px;font-weight:700}
-.verdict.ok{display:flex;background:var(--success-bg);border-color:#a7dcb9;color:var(--success-color)}.verdict.ok::before{content:"✓"}
-.verdict.bad{display:flex;background:var(--warning-bg);border-color:#f0c9a4;color:var(--warning-color)}.verdict.bad::before{content:"!"}
-.verdict.info{display:flex;background:var(--info-bg);border-color:#b7cdf5;color:var(--info-color)}.verdict.info::before{content:"i"}
+.verdict.ok{display:flex;background:var(--success-bg);border-color:var(--success-border);color:var(--success-color)}.verdict.ok::before{content:"✓"}
+.verdict.bad{display:flex;background:var(--warning-bg);border-color:var(--warning-border);color:var(--warning-color)}.verdict.bad::before{content:"!"}
+.verdict.info{display:flex;background:var(--info-bg);border-color:var(--info-border);color:var(--info-color)}.verdict.info::before{content:"i"}
 .verdict small{font-weight:400;color:var(--text-color);font-size:14px}
 .res h3{font-size:16px;margin:24px 0 10px}
 .res h3 .mono{font-size:13px;font-weight:400;color:var(--muted-color)}
 .scroll{overflow:auto;max-height:440px;border:1px solid var(--border-color);border-radius:10px}
 .data-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface-color);font-size:14px}
-.data-table th{position:sticky;top:0;text-align:left;padding:12px 20px;background:#f7f8f9;color:var(--muted-color);font-weight:600;border-bottom:1px solid var(--border-color);white-space:nowrap}
+.data-table th{position:sticky;top:0;text-align:left;padding:12px 20px;background:var(--subtle-bg);color:var(--muted-color);font-weight:600;border-bottom:1px solid var(--border-color);white-space:nowrap}
 .data-table td{padding:12px 20px;border-bottom:1px solid var(--divider-color);white-space:nowrap}
 .data-table tbody tr:last-child td{border-bottom:none}
-.data-table tbody tr:hover{background:#f9fafb}
+.data-table tbody tr:hover{background:var(--subtle-bg)}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 td.null{color:var(--muted-color);font-style:italic}
 .cnt{font-size:13px;color:var(--muted-color);margin:8px 4px 0}
+.home{display:flex;flex-direction:column;gap:32px}
+.home h2{margin:0 8px 12px;font-size:15px;color:var(--muted-color);font-weight:600}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+.game{position:relative;display:flex;flex-direction:column;gap:8px;padding:24px;border:1px solid var(--border-color);border-radius:12px;background:var(--surface-color);color:var(--text-color);text-align:left;cursor:pointer;transition:border-color .15s}
+.game:hover{border-color:var(--primary-color);background:var(--hover-color)}
+.game-sign{font-size:22px;line-height:1.2;color:var(--primary-color)}
+.game-name{font-size:20px;font-weight:700}
+.game-blurb{flex:1;font-size:14px;line-height:1.5;color:var(--muted-color)}
+.game-count{font-size:13px;color:var(--muted-color);font-variant-numeric:tabular-nums}
+.game .meter{width:100%;margin:8px 0 0}
+.game .badge{position:absolute;top:20px;right:20px}
 .opts{display:grid;gap:10px;margin:18px 0 0}
 .opt{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;padding:14px 18px;border:1px solid var(--border-color);border-radius:10px;background:var(--surface-color);color:var(--text-color);font-size:16px;line-height:1.45;cursor:pointer}
 .opt:hover:not(:disabled){border-color:var(--primary-color);background:var(--hover-color)}
 .opt:disabled{cursor:default}
 .opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--background-color);font-weight:700;font-size:14px}
 .opt.right{border-color:var(--success-color);background:var(--success-bg)}
-.opt.right .k{background:var(--success-color);color:#fff}
+.opt.right .k{background:var(--success-fill);color:#fff}
 .opt.wrong{border-color:var(--danger-color);background:var(--danger-bg)}
-.opt.wrong .k{background:var(--danger-color);color:#fff}
+.opt.wrong .k{background:var(--danger-fill);color:#fff}
 .done{text-align:center;padding:24px 8px}
 .done b{display:block;font-size:32px;margin-bottom:4px}
 /* Kodeudsnit i IntelliJ New UI, "Dark" */
@@ -4816,7 +5363,7 @@ td.null{color:var(--muted-color);font-style:italic}
 .code .k{color:#CF8E6D}.code .s{color:#6AAB73}.code .n{color:#2AACB8}.code .cm{color:#7A7E85}.code .an{color:#B3AE60}.code .fn{color:#56A8F5}.code .fd{color:#C77DBB}.code .cn{color:#C77DBB;font-style:italic}.code .tg{color:#D5B778}.code .at{color:#BCBEC4}
 .subjects{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--divider-color)}
 .subjects .chip{min-height:36px;font-size:14px}
-.card{display:flex;flex-direction:column;justify-content:center;gap:14px;width:100%;min-height:280px;padding:32px clamp(20px,5vw,56px);border:1px solid var(--border-color);border-radius:12px;background:var(--surface-color);color:var(--text-color);text-align:left;cursor:pointer;box-shadow:0 1px 3px rgb(0 0 0 / 6%);transition:border-color .15s,background .15s}
+.card{display:flex;flex-direction:column;justify-content:center;gap:14px;width:100%;min-height:280px;padding:32px clamp(20px,5vw,56px);border:1px solid var(--border-color);border-radius:12px;background:var(--surface-color);color:var(--text-color);text-align:left;cursor:pointer;box-shadow:0 1px 3px rgb(0 0 0 / 6%);transition:border-color .15s}
 .card:hover{border-color:var(--primary-color)}
 .card.flipped{background:var(--hover-color);border-color:var(--primary-color)}
 .card-side{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primary-color)}
@@ -4824,21 +5371,21 @@ td.null{color:var(--muted-color);font-style:italic}
 .card-text b{display:block;font-size:32px}
 .card-back{font-size:17px;line-height:1.6;max-width:72ch;padding-top:14px;border-top:1px solid var(--border-color)}
 .card-hint{font-size:13px;color:var(--muted-color)}
-.btn-good{background:var(--success-color)}.btn-good:hover{background:#116a32}
-.btn-bad{background:var(--danger-color)}.btn-bad:hover{background:#931c13}
+.btn-good{background:var(--success-fill)}.btn-good:hover{background:var(--success-fill-hover)}
+.btn-bad{background:var(--danger-fill)}.btn-bad:hover{background:var(--danger-fill-hover)}
 .weights{margin:20px 0 0;font-size:12px;color:var(--muted-color);line-height:1.6}
 .answer{display:flex;gap:10px;align-items:flex-end;margin-top:14px}
 .answer .ed{flex:1}
 .answer textarea{min-height:0;resize:vertical}
 .score{margin-top:14px;padding:14px 18px;border:1px solid;border-radius:10px;font-size:14px;line-height:1.5}
-.score.right{background:var(--success-bg);border-color:#a7dcb9}
-.score.partial{background:var(--warning-bg);border-color:#f0c9a4}
-.score.wrong{background:var(--danger-bg);border-color:#f3b4ae}
+.score.right{background:var(--success-bg);border-color:var(--success-border)}
+.score.partial{background:var(--warning-bg);border-color:var(--warning-border)}
+.score.wrong{background:var(--danger-bg);border-color:var(--danger-border)}
 .score-head{font-size:16px}.score-head b{font-size:22px;margin-right:6px}
 .score.right .score-head{color:var(--success-color)}.score.partial .score-head{color:var(--warning-color)}.score.wrong .score-head{color:var(--danger-color)}
-.meter{height:8px;margin:8px 0 10px;border-radius:999px;background:rgb(0 0 0 / 8%);overflow:hidden}
-.meter i{display:block;height:100%;background:currentColor;border-radius:inherit}
-.score.right .meter{color:var(--success-color)}.score.partial .meter{color:#c2610c}.score.wrong .meter{color:var(--danger-color)}
+.score .meter{margin:8px 0 10px}
+.score .meter i{background:currentColor}
+.score.right .meter{color:var(--success-color)}.score.partial .meter{color:var(--warning-color)}.score.wrong .meter{color:var(--danger-color)}
 .score p{margin:4px 0}
 .words{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}
 .words span{padding:1px 8px;border-radius:999px;font-size:13px;background:var(--surface-color);border:1px solid var(--border-color)}
@@ -4857,9 +5404,9 @@ td.null{color:var(--muted-color);font-style:italic}
 .erd .rel{stroke:var(--muted-color);stroke-width:1.5;fill:none}
 .erd .hit{stroke:transparent;stroke-width:12;fill:none;pointer-events:stroke}
 .erd .hit:hover+.rel,.erd g:hover .rel{stroke:var(--primary-color);stroke-width:2.5}
-.erd .dotc{fill:#fff}
+.erd .dotc{fill:var(--surface-color)}
 .t{position:relative;z-index:1;background:var(--surface-color);border:1px solid var(--border-color);border-radius:8px;overflow:hidden;font-size:13px;box-shadow:0 1px 2px rgb(0 0 0 / 5%)}
-.t .tn{display:flex;justify-content:space-between;width:100%;text-align:left;background:#f7f8f9;color:var(--text-color);border:0;border-bottom:1px solid var(--border-color);padding:8px 12px;font-weight:700;cursor:pointer;min-height:36px;font-family:inherit}
+.t .tn{display:flex;justify-content:space-between;width:100%;text-align:left;background:var(--subtle-bg);color:var(--text-color);border:0;border-bottom:1px solid var(--border-color);padding:8px 12px;font-weight:700;cursor:pointer;min-height:36px;font-family:inherit}
 .t .tn span{font-weight:400;color:var(--muted-color)}
 .t .tn:hover{color:var(--primary-color)}
 .t .c{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;padding:4px 12px;border-top:1px solid var(--divider-color);cursor:pointer}
@@ -4874,16 +5421,17 @@ td.null{color:var(--muted-color);font-style:italic}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 24px;margin-top:16px;border-top:1px solid var(--divider-color);padding-top:6px}
 .notes details{font-size:13px;color:var(--muted-color)}
 .notes summary{cursor:pointer;color:var(--text-color);font-weight:600;min-height:36px;display:flex;align-items:center}
-.notes pre{background:#fbfbfc;border:1px solid var(--border-color);border-radius:6px;padding:10px;overflow:auto;max-height:360px;font-size:12px;color:var(--text-color)}
+.notes pre{background:var(--input-bg);border:1px solid var(--border-color);border-radius:6px;padding:10px;overflow:auto;max-height:360px;font-size:12px;color:var(--text-color)}
 .notes ul{padding-left:18px;margin:6px 0}</style>
 </head>
 <body>
 <header class="topbar">
-  <div class="logo">
-    <svg viewBox="10 24 186 60" height="32" width="99" fill="#1d1d1f" aria-hidden="true"><path fill-rule="evenodd" d="M21 50 C42 38 62 31 94 31 C132 31 162 43 187 57 C192 60 192 68 186 70 L161 70 A15 15 0 0 0 131 70 L69 70 A15 15 0 0 0 39 70 L24 70 C20 70 18 68 18 65 L18 54 C18 52 19 51 21 50 Z M56 46 C72 38 86 35.5 102 35.5 C122 35.5 142 41 160 50 C126 46 90 45 56 46 Z"/><circle cx="54" cy="70" r="11"/><circle cx="146" cy="70" r="11"/></svg>
+  <button class="logo" id="home" type="button" title="Til startsiden">
+    <svg viewBox="10 24 186 60" height="32" width="99" aria-hidden="true"><path fill-rule="evenodd" d="M21 50 C42 38 62 31 94 31 C132 31 162 43 187 57 C192 60 192 68 186 70 L161 70 A15 15 0 0 0 131 70 L69 70 A15 15 0 0 0 39 70 L24 70 C20 70 18 68 18 65 L18 54 C18 52 19 51 21 50 Z M56 46 C72 38 86 35.5 102 35.5 C122 35.5 142 41 160 50 C126 46 90 45 56 46 Z"/><circle cx="54" cy="70" r="11"/><circle cx="146" cy="70" r="11"/></svg>
     <span class="brand">Bilabonnement Eksamenstræning</span>
-  </div>
-  <nav class="tabs" aria-label="Træning"><ul id="tabs"></ul></nav>
+  </button>
+  <button class="chip theme" id="theme" type="button"></button>
+  <nav class="tabs" id="nav" aria-label="Spil"><ul id="tabs"></ul></nav>
 </header>
 
 <main class="page">

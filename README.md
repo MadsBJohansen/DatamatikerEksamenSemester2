@@ -1,10 +1,10 @@
 # Bilabonnement Eksamenstræning
 
-Træningsspil til eksamensprojektet Bilabonnement (datamatiker, 2. semester, EK). Det har seks faner:
+Træningsspil til eksamensprojektet Bilabonnement (datamatiker, 2. semester, EK). Startsiden viser alle spil og hvor langt du er nået. Mørkt tema er standard, og du kan skifte til lyst øverst til højre.
 
-- **SQL-træner**: 43 opgaver, der rettes automatisk mod jeres egen `createDB.sql` og `initData.sql`
-- **Programmering**, **Systemudvikling** og **IT og forretning**: quizzer med tre svarmuligheder. Kodespørgsmålene viser rigtige udsnit fra repoet.
-- **Flash cards**: 359 kort om rapporten og pensum. Du kan skrive dit svar, og spillet giver det en procentscore ud fra nøgleord (`AnswerScorer`). Slår du AI-vurdering til, tæller betydningen også med (`SemanticScorer`). Den henter ca. 165 MB fra huggingface.co og cdn.jsdelivr.net første gang og virker derefter offline. Dit svar bliver på din computer. Man kan vælge ét fag eller alle fag. Hvert fag har en andel af kortene, der svarer til gennemsnittet af fagets ECTS og dets plads i rapporten.
+- **SQL-træner**: 46 opgaver, der rettes automatisk mod jeres egen `createDB.sql` og `initData.sql`
+- **Programmering**, **Systemudvikling**, **IT og forretning** og **Teknologi**: 176 quizspørgsmål med tre svarmuligheder. Kodespørgsmålene viser rigtige udsnit fra repoet.
+- **Flash cards**: 392 kort om rapporten og pensum. Du kan skrive dit svar, og spillet giver det en procentscore ud fra nøgleord (`AnswerScorer`). Slår du AI-vurdering til, tæller betydningen også med (`SemanticScorer`). Den henter ca. 165 MB fra huggingface.co og cdn.jsdelivr.net første gang og virker derefter offline. Dit svar bliver på din computer. Man kan vælge ét fag eller alle fag. Hvert fag har en andel af kortene, der svarer til gennemsnittet af fagets ECTS og dets plads i rapporten.
 - **Sandkasse**: fri SQL mod databasen
 
 ## Brug
@@ -55,9 +55,10 @@ flowchart TD
 | tilføje en SQL-opgave | `src/data/exercises.ts` |
 | ændre, hvornår et svar er rigtigt | `src/domain/AnswerScorer.ts` |
 | gøre AI'en strengere eller mildere | `meaningPercent` i `src/ai/SemanticScorer.ts` |
-| ændre udseendet | `src/styles/` (farver i `base.css`) |
+| ændre udseendet | `src/styles/` (alle farver, mørkt og lyst tema, i `theme.css`) |
+| ændre startsiden | `src/ui/views/HomeView.ts` |
 | ændre HTML'en i en fane | `src/ui/views/<fane>-view.html` |
-| lave en ny fane | ny klasse, der implementerer `View`, og tilføj den i `src/app/App.ts` |
+| lave et nyt spil | ny klasse, der implementerer `View`, og tilføj den i `src/app/App.ts` |
 | gemme noget nyt mellem besøg | `src/domain/progress.ts` og `src/app/ProgressStore.ts` |
 
 Testen af kort tjekker, at fagfordelingen stadig passer til ECTS og rapporten.

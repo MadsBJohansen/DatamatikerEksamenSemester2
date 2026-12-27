@@ -177,4 +177,32 @@ export const ITO_QUESTIONS: QuizQuestion[] = [
     wrong: ["Fordi det er udvikleren, der bestemmer, hvordan virksomheden skal organiseres", "Fordi udviklere ofte ender som ledere og derfor skal kunne styre en afdeling"],
     explain: "Systemer skal fungere på tværs af virksomheden, så man skal forstå struktur og arbejdsgange.",
   },
+  {
+    id: "i26", topic: "Risiko",
+    text: "R3 (forsinkelse af minimumskrav) har S = 1,5 og K = 10. Er den alvorlig i jeres analyse?",
+    correct: "Ja, produktet er 15, og grænsen er 15 eller mere",
+    wrong: ["Nej, sandsynligheden er lav, så den håndteres løbende i teamet", "Nej, kun R9 og R10 kan være alvorlige, fordi de rammer Bilabonnement og ikke jer"],
+    explain: "Fem risici er alvorlige: R9 og R10 (20), R8 for lidt tid til rapporten (16) samt R2 konflikt og R3 (15). Minimumskravene lå i sprint 1–2, så sprint 3 var buffer.",
+  },
+  {
+    id: "i27", topic: "Interessent",
+    text: "Hvordan kommunikerer I med de tre medarbejdergrupper ifølge kommunikationsplanen?",
+    correct: "Demo, brugertest og feedback ved hvert sprint review",
+    wrong: ["Mail om ændringer ved idriftsættelse", "En kort status efter hvert sprint om, at systemet erstatter Excel"],
+    explain: "De har høj indflydelse og høj interesse og inddrages derfor tæt. Den korte status er til ledelsen, og mailen er til kunden.",
+  },
+  {
+    id: "i28", topic: "Risiko",
+    text: "R5 er merge-konflikter eller tabt kode i Git. Hvad er præventivt, og hvad er løsningsforslaget?",
+    correct: "Præventivt: branches og code review. Løsning: gå tilbage til en tidligere version",
+    wrong: ["Præventivt: gå tilbage til en tidligere version. Løsning: branches og code review", "Begge dele er præventive"],
+    explain: "Præventive tiltag mindsker sandsynligheden på forhånd. Løsningsforslaget er planen, når risikoen er indtruffet.",
+  },
+  {
+    id: "i29", topic: "Implementering",
+    text: "Hvad er den største mangel, før jeres system helt kan erstatte Excel?",
+    correct: "Indkøb og salg af biler",
+    wrong: ["Login og roller til de tre medarbejdergrupper", "Statistik over udlejede biler"],
+    explain: "Systemet dækker bilens rejse fra lejeaftale til skadesrapport, men ikke fra indkøb til salg. Der mangler også afsendelse af skadesrapport, integration med bookingsystemet og brugertest (afsnit 9.3).",
+  },
 ];

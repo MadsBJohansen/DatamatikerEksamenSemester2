@@ -14,6 +14,8 @@ export const TEKNOLOGI_CARDS = deck('tek', [
   ['Database', 'Hvorfor er CHECK på `repair_cost` nyttig, når servicen også tjekker prisen?', 'Databasen afviser også forkerte data, der indsættes direkte med SQL uden om applikationen.'],
   ['Database', 'Hvorfor gemmes bilens status i `car_status_log` og ikke i `car`?', 'Hvert skift bliver en ny række med tidspunkt, så hele bilens historik bevares. Den nuværende status er den nyeste række.'],
   ['Database', 'Hvorfor sorterer I statusloggen på `changed_at DESC, id DESC`?', 'Har to rækker samme tidspunkt, afgør det stigende id, hvilken der er nyest.'],
+  ['Database', 'Hvad er JDBC, og hvad er MySQL Connector/J?', 'JDBC er Javas standard for at tale med databaser. Connector/J er driveren, der oversætter til MySQL. `JdbcTemplate` ligger ovenpå og gør det lettere at bruge.'],
+  ['Database', 'Hvorfor valgte I MySQL til bilens rejse?', 'Data hænger sammen: kontrakten peger på kunde og bil, og skadesrapporten på kontrakten. Fremmednøgler sikrer, at det, der peges på, findes.'],
   ['SQL', 'Hvad er forskellen på INNER JOIN og LEFT JOIN?', 'INNER JOIN giver kun rækker med match i begge tabeller. LEFT JOIN beholder alle rækker fra venstre tabel, med NULL hvor der ikke er match.'],
   ['SQL', 'Hvad er forskellen på WHERE og HAVING?', 'WHERE filtrerer rækker før grupperingen. HAVING filtrerer grupper efter GROUP BY, fx `HAVING COUNT(*) > 1`.'],
   ['SQL', 'Hvad er en subquery?', 'En SELECT inde i en anden forespørgsel, fx `WHERE base_price > (SELECT AVG(base_price) FROM car)`.'],

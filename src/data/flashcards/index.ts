@@ -5,13 +5,13 @@ import { SYSTEMUDVIKLING_CARDS } from './systemudvikling';
 import { TEKNOLOGI_CARDS } from './teknologi';
 
 // Fagene i 2. delprøve af førsteårseksamen (studieordningen, afsnit 5) og deres vægt i rapporten.
-// reportShare = fagets kapitler i fanen RAPPORT målt i tegn (kapitel 2–8):
-//   ITO kap. 2 (13.329) · SU kap. 3, 4, 5 og 8 (42.556) · Teknologi kap. 6 (6.552) · Programmering kap. 7 (5.644)
+// reportShare = fagets kapitler i fanen RAPPORT målt i tegn, inkl. tabeller (kapitel 2–8):
+//   ITO kap. 2 (15.831) · SU kap. 3, 4, 5 og 8 (56.272) · Teknologi kap. 6 (7.808) · Programmering kap. 7 (5.682)
 export const SUBJECTS: Subject[] = [
-  { id: 'prog', name: 'Programmering', ects: 30, chapters: 'Kap. 7 Implementering', reportShare: 5644 / 68081 },
-  { id: 'su', name: 'Systemudvikling', ects: 15, chapters: 'Kap. 3 Systemkrav, 4 Scrum, 5 Systemdesign, 8 Test', reportShare: 42556 / 68081 },
-  { id: 'ito', name: 'IT- og forretningsudvikling', ects: 10, chapters: 'Kap. 2 IT- og forretningsudvikling', reportShare: 13329 / 68081 },
-  { id: 'tek', name: 'Teknologi', ects: 5, chapters: 'Kap. 6 Teknologi', reportShare: 6552 / 68081 },
+  { id: 'prog', name: 'Programmering', ects: 30, chapters: 'Kap. 7 Implementering', reportShare: 5682 / 85593 },
+  { id: 'su', name: 'Systemudvikling', ects: 15, chapters: 'Kap. 3 Systemkrav, 4 Scrum, 5 Systemdesign, 8 Test', reportShare: 56272 / 85593 },
+  { id: 'ito', name: 'IT- og forretningsudvikling', ects: 10, chapters: 'Kap. 2 IT- og forretningsudvikling', reportShare: 15831 / 85593 },
+  { id: 'tek', name: 'Teknologi', ects: 5, chapters: 'Kap. 6 Teknologi', reportShare: 7808 / 85593 },
 ];
 
 const TOTAL_ECTS = SUBJECTS.reduce((s, x) => s + x.ects, 0);

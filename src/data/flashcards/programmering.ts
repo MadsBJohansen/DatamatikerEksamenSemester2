@@ -39,6 +39,7 @@ export const PROGRAMMERING_CARDS = deck('prog', [
   ['OOP', 'Hvad er forskellen på et interface og en abstrakt klasse?', 'En klasse kan implementere mange interfaces, men kun arve fra én klasse. En abstrakt klasse kan have felter, konstruktører og færdige metoder.'],
   ['OOP', 'Hvad er overriding?', 'En subklasse skriver sin egen udgave af en metode fra superklassen eller et interface (`@Override`).'],
   ['OOP', 'Hvad er forskellen på aggregering og komposition i koden?', 'Ved komposition lever delene kun i helheden (en skade findes kun i en rapport). Ved aggregering kan delene leve videre alene.'],
+  ['OOP', 'Hvor opfylder jeres kode kravet om arv og interfaces?', 'Arv: de fem exceptions arver fra `RuntimeException`. Interfaces: `List` med `ArrayList`, `RowMapper` i repositories og `Comparator` til sortering.'],
 
   // --- Collections ---
   ['Collections', 'Hvad er en ADT (abstrakt datatype)?', 'En beskrivelse af, hvad en datastruktur kan (fx tilføj, hent, fjern), uden at sige hvordan. `List`, `Set` og `Map` er ADT\'er fra Java Collections.'],
@@ -62,6 +63,7 @@ export const PROGRAMMERING_CARDS = deck('prog', [
   ['Exceptions', 'Hvad betyder `catch (ContractException | CarException e)`?', 'Multi-catch: samme håndtering for flere exception-typer i én blok.'],
   ['Exceptions', 'Hvorfor tager den anden konstruktør i jeres exceptions også en `cause`?', 'Så den oprindelige fejl (fx en `DataIntegrityViolationException`) ikke går tabt, når den pakkes ind i en ContractException.'],
   ['Exceptions', 'Hvad gør `@ExceptionHandler` i en controller?', 'Samler håndteringen af bestemte exceptions for alle controllerens metoder, fx konverteringsfejl, når der står tekst i et talfelt.'],
+  ['Exceptions', 'Hvad er forskellen på `throw` og `throws`?', '`throw` kaster en exception i koden. `throws` står i metodens hoved og fortæller, at metoden kan kaste en checked exception.'],
 
   // --- Spring Boot og MVC ---
   ['Spring MVC', 'Hvad er MVC?', 'Model (data), View (præsentation) og Controller (modtager forespørgsler og vælger view). I jeres projekt: modelklasser, Thymeleaf-skabeloner og Spring-controllere.'],
@@ -80,6 +82,10 @@ export const PROGRAMMERING_CARDS = deck('prog', [
   ['Spring MVC', 'Hvorfor tjekkes rollen på serveren og ikke kun ved at skjule knapper?', 'En skjult knap forhindrer ikke nogen i at sende en POST-request direkte. Kun serverens tjek beskytter data.'],
   ['Spring MVC', 'Hvorfor sætter controlleren `contract.setUserId(user.getId())` fra sessionen?', 'Data fra browseren kan manipuleres. Den indloggede bruger fra sessionen er den sikre kilde.'],
   ['Spring MVC', 'Hvad gør `@Transactional`?', 'Kører metoden i én databasetransaktion. Fejler noget undervejs, rulles alt tilbage, fx både den gemte kontrakt og statusskiftet.'],
+  ['Spring MVC', 'Hvad sker der i koden, fra man trykker "Create", til kontrakten er gemt?', 'Browseren sender en POST. `ContractController` tjekker login og rolle, `ContractService` validerer, låser bilen, beregner prisen, og `ContractRepo` gemmer. Så skifter bilens status, og der sendes et redirect.'],
+  ['Spring MVC', 'Hvilke regler tjekker `createContract()`, før kontrakten gemmes?', 'Kunde, bil, lokation og startdato er valgt, perioden er 3, 6 eller 12 måneder, bilen er ikke SOLD eller DISCHARGED, og der er ingen overlap med en måneds buffer.'],
+  ['Spring MVC', 'Hvad gør `@SpringBootApplication` og `SpringApplication.run(...)`?', 'Starter Spring, finder jeres controllere, services og repositories (component scan), sætter afhængighederne op og starter Tomcat.'],
+  ['Spring MVC', 'Hvad er en bean, og hvor mange findes der af hver service?', 'Et objekt, som Spring opretter og styrer. Som standard er der én af hver (singleton), der deles af alle brugere. Derfor må en service ikke gemme data om den enkelte bruger i felter.'],
 
   // --- Thymeleaf og HTML/CSS ---
   ['Thymeleaf', 'Hvad er forskellen på `${...}`, `*{...}` og `@{...}`?', '`${}` læser fra modellen, `*{}` fra objektet i `th:object`, og `@{}` bygger en URL.'],

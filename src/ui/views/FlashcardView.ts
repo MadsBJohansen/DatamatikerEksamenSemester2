@@ -13,6 +13,8 @@ export class FlashcardView implements View {
   readonly id = 'flash';
   readonly name = 'Flash cards';
   readonly title = 'Flash cards';
+  readonly sign = '?';
+  readonly blurb = `${FLASHCARDS.length} kort om rapporten og pensum. Vælg ét fag eller alle, og få dit svar vurderet.`;
   readonly intro = 'Rapporten og pensum for 2. semester. Skriv dit svar og få det vurderet, eller vend kortet direkte. Sig ærligt, om du kunne svaret. Dem du ikke kunne, kan du øve igen.';
   readonly usesProgressLine = true;
   readonly showsSchema = false;
@@ -55,7 +57,7 @@ export class FlashcardView implements View {
       + SUBJECTS.map(x => `${esc(x.name)} ${x.ects} ECTS, ${pct(x.reportShare)} af rapporten → mål ${pct(targetShare(x))}, ${pct(s.count(x.id) / FLASHCARDS.length)} af kortene`).join(' · ');
   }
 
-  tabCount(): string { return `${this.session.knownCount(FLASHCARDS)}/${FLASHCARDS.length}`; }
+  progress() { return { done: this.session.knownCount(FLASHCARDS), total: FLASHCARDS.length }; }
   status(): string {
     const deck = this.session.deck;
     return `${this.session.knownCount()} kunne · ${this.session.practiceCount} at øve · ${deck.length} kort`;

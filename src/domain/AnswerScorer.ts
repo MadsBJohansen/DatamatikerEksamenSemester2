@@ -24,7 +24,8 @@ function stem(word: string): string {
 
 /** Ord i en tekst uden fyldord, som [ordstamme, ordet som det står]. */
 function words(text: string): [string, string][] {
-  const found = text.replace(/`/g, ' ').match(/[A-Za-z0-9ÆØÅæøåéü_]+/g) ?? [];
+  const found = text.replace(/`/g, ' ').replace(/(\d)\.(?=\d{3}\b)/g, '$1')   // 1.560 = 1560
+    .match(/[A-Za-z0-9ÆØÅæøåéü_]+/g) ?? [];
   return found.filter(w => !STOP.has(w.toLowerCase()) && (w.length > 1 || /\d/.test(w))).map(w => [stem(w.toLowerCase()), w]);
 }
 

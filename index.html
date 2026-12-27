@@ -1,19 +1,22 @@
 <!DOCTYPE html>
 <!-- Kilden ligger i src/. Ret aldrig i dist/: den fil bliver bygget med "npm run build". -->
-<html lang="da">
+<html lang="da" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Sætter det valgte tema, før siden tegnes, så den ikke blinker. Nøglen er den samme som i ProgressStore. -->
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("bilabonnement-eksamenstraening-v1")).theme||"dark"}catch(e){}</script>
 <title>Bilabonnement Eksamenstræning</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6bc4'/%3E%3Cpath d='M6 19c4-4 8-6 12-6s6 2 8 4v3H6z' fill='%23fff'/%3E%3Ccircle cx='11' cy='21' r='3' fill='%23fff'/%3E%3Ccircle cx='22' cy='21' r='3' fill='%23fff'/%3E%3C/svg%3E">
 </head>
 <body>
 <header class="topbar">
-  <div class="logo">
-    <svg viewBox="10 24 186 60" height="32" width="99" fill="#1d1d1f" aria-hidden="true"><path fill-rule="evenodd" d="M21 50 C42 38 62 31 94 31 C132 31 162 43 187 57 C192 60 192 68 186 70 L161 70 A15 15 0 0 0 131 70 L69 70 A15 15 0 0 0 39 70 L24 70 C20 70 18 68 18 65 L18 54 C18 52 19 51 21 50 Z M56 46 C72 38 86 35.5 102 35.5 C122 35.5 142 41 160 50 C126 46 90 45 56 46 Z"/><circle cx="54" cy="70" r="11"/><circle cx="146" cy="70" r="11"/></svg>
+  <button class="logo" id="home" type="button" title="Til startsiden">
+    <svg viewBox="10 24 186 60" height="32" width="99" aria-hidden="true"><path fill-rule="evenodd" d="M21 50 C42 38 62 31 94 31 C132 31 162 43 187 57 C192 60 192 68 186 70 L161 70 A15 15 0 0 0 131 70 L69 70 A15 15 0 0 0 39 70 L24 70 C20 70 18 68 18 65 L18 54 C18 52 19 51 21 50 Z M56 46 C72 38 86 35.5 102 35.5 C122 35.5 142 41 160 50 C126 46 90 45 56 46 Z"/><circle cx="54" cy="70" r="11"/><circle cx="146" cy="70" r="11"/></svg>
     <span class="brand">Bilabonnement Eksamenstræning</span>
-  </div>
-  <nav class="tabs" aria-label="Træning"><ul id="tabs"></ul></nav>
+  </button>
+  <button class="chip theme" id="theme" type="button"></button>
+  <nav class="tabs" id="nav" aria-label="Spil"><ul id="tabs"></ul></nav>
 </header>
 
 <main class="page">

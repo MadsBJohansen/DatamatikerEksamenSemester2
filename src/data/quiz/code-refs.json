@@ -544,5 +544,55 @@
     "before": 1
    }
   ]
+ },
+ "p67": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "file": "ContractService.java",
+    "start": "public List<Contract> findAllActiveContracts(){"
+   },
+   {
+    "file": "ContractService.java",
+    "start": "public int countAllActiveContracts(){"
+   }
+  ]
+ },
+ "p68": {
+  "caption": "CarRepo.java",
+  "parts": [
+   {
+    "file": "CarRepo.java",
+    "start": "public List<Car> findAllCars() {"
+   }
+  ]
+ },
+ "p69": {
+  "caption": "ContractException.java",
+  "parts": [
+   {
+    "file": "ContractException.java",
+    "start": "public class ContractException"
+   }
+  ]
+ },
+ "p70": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "file": "ContractService.java",
+    "start": "public void cancelContract(int id) {"
+   }
+  ]
+ },
+ "p71": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "file": "ContractService.java",
+    "start": "// The price is only calculated again",
+    "lines": 7
+   }
+  ]
  }
 }

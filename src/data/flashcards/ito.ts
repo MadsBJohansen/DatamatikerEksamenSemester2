@@ -38,6 +38,8 @@ export const ITO_CARDS = deck('ito', [
   ['Risiko', 'Hvad er "known unknowns" og "unknown unknowns"?', 'Known unknowns er risici, man kender, men ikke ved om indtræffer. Unknown unknowns er risici, man slet ikke har forudset.'],
   ['Risiko', 'Hvad siger Parkinsons lov?', 'Arbejdet udvider sig, så det fylder den tid, der er til rådighed. Derfor skal en tidsbuffer placeres med omtanke.'],
   ['Risiko', 'Hvorfor er risikoanalyse værd at lave?', 'Projektproblemer kan reduceres med op til 90 %, og der er mere information til planlægningen. Faren er at tro, at alle risici er dækket.'],
+  ['Risiko', 'Hvilke fem risici vurderer I som alvorlige?', 'R9 afvisning af systemet og R10 læk af kundedata (20), R8 for lidt tid til rapporten (16), R2 konflikt i gruppen og R3 forsinkelse af minimumskrav (15).'],
+  ['Risiko', 'Hvorfor er R3 (forsinkelse af minimumskrav) alvorlig, når sandsynligheden er lav?', 'Konsekvensen er 10, så 1,5 × 10 = 15. I håndterede den ved at lægge minimumskravene i sprint 1–2 og bruge sprint 3 som buffer.'],
 
   // --- Interessenter og kommunikation ---
   ['Interessenter', 'Hvad er en interessent?', 'En person eller organisation, der påvirker eller påvirkes af projektet og kan vinde eller tabe ved dets succes.'],
@@ -46,7 +48,8 @@ export const ITO_CARDS = deck('ito', [
   ['Interessenter', 'Hvem er jeres primære interessenter?', 'Dataregistrering, skade og udbedring samt forretningsudviklere. De arbejder direkte i systemet og har høj indflydelse og interesse.'],
   ['Interessenter', 'Hvem er jeres sekundære interessenter?', 'Kunden, ledelsen, systemadministratoren, projektgruppen og underviser/eksaminator.'],
   ['Interessenter', 'Hvor placerer I kunden i matricen?', 'Lav indflydelse og høj interesse: holdes informeret. Kunden bruger ikke systemet, men skal have korrekte aftaler og skadesopgørelser.'],
-  ['Interessenter', 'Hvad siger jeres kommunikationsplan om ledelsen?', 'Høj indflydelse og middel interesse: holdes tilfredse, og ledelsen skal tydeligt melde ud, at systemet erstatter Excel.'],
+  ['Interessenter', 'Hvad siger jeres kommunikationsplan om ledelsen?', 'Høj indflydelse og middel interesse: holdes tilfredse med en kort status efter hvert sprint. Ledelsen melder selv ud, at systemet erstatter Excel.'],
+  ['Interessenter', 'Hvordan og hvor ofte inddrager I de tre medarbejdergrupper?', 'De inddrages tæt med demo, brugertest og feedback ved hvert sprint review.'],
   ['Kommunikation', 'Hvad er kommunikationsmodellen?', 'En afsender koder et budskab og sender det via en kanal til en modtager, der afkoder det. Feedback går tilbage.'],
   ['Kommunikation', 'Hvad er støj i kommunikation?', 'Alt, der forstyrrer afkodningen: fagudtryk, ulogisk rækkefølge, for meget information, forkert kanal, fejltolkning eller fysisk støj.'],
   ['Kommunikation', 'Hvad er filtre i Shannon og Weavers model?', 'Personlige filtre (værdier, erfaring, holdninger) og organisationens kultur, som farver, hvordan budskabet opfattes.'],

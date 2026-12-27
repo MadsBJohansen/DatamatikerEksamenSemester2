@@ -36,6 +36,8 @@ export interface QuizCategory {
   id: string;
   name: string;
   intro: string;
+  /** Kort tegn på startsiden, fx "{ }". */
+  sign: string;
   questions: QuizQuestion[];
 }
 

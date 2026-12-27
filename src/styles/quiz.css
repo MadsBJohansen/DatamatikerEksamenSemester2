@@ -4,9 +4,9 @@
 .opt:disabled{cursor:default}
 .opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--background-color);font-weight:700;font-size:14px}
 .opt.right{border-color:var(--success-color);background:var(--success-bg)}
-.opt.right .k{background:var(--success-color);color:#fff}
+.opt.right .k{background:var(--success-fill);color:#fff}
 .opt.wrong{border-color:var(--danger-color);background:var(--danger-bg)}
-.opt.wrong .k{background:var(--danger-color);color:#fff}
+.opt.wrong .k{background:var(--danger-fill);color:#fff}
 .done{text-align:center;padding:24px 8px}
 .done b{display:block;font-size:32px;margin-bottom:4px}
 /* Kodeudsnit i IntelliJ New UI, "Dark" */

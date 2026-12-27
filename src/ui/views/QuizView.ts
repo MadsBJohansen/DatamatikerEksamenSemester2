@@ -11,6 +11,8 @@ export class QuizView implements View {
   readonly id: string;
   readonly name: string;
   readonly title: string;
+  readonly sign: string;
+  readonly blurb: string;
   readonly intro: string;
   readonly usesProgressLine = true;
   readonly showsSchema = false;
@@ -23,6 +25,8 @@ export class QuizView implements View {
     this.id = category.id;
     this.name = category.name;
     this.title = 'Quiz: ' + category.name;
+    this.sign = category.sign;
+    this.blurb = category.intro;
     this.intro = esc(category.intro) + ' Tre svarmuligheder, ét rigtigt.';
     this.session = new QuizSession(category, ctx.store.quiz(category.id));
     const m = mount(host, template);
@@ -43,7 +47,7 @@ export class QuizView implements View {
     this.ref('prev').onclick = () => { this.session.prev(); this.update(); };
   }
 
-  tabCount(): string { return `${this.session.correctCount}/${this.session.category.questions.length}`; }
+  progress() { return { done: this.session.correctCount, total: this.session.category.questions.length }; }
   status(): string {
     return `${this.session.correctCount} rigtige af ${this.session.answeredCount} besvarede · ${this.session.category.questions.length} spørgsmål`;
   }

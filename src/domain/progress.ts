@@ -24,6 +24,8 @@ export interface FlashProgress {
 }
 
 export interface Progress {
+  theme: 'dark' | 'light';
+  /** Det spil, man sidst havde åbent. */
   view: string;
   sql: { solved: string[]; drafts: Record<string, string>; current: string };
   quiz: Record<string, QuizProgress>;

@@ -36,6 +36,13 @@ describe('kort svar og betydning', () => {
     expect(scorer.score(pert, '6 timer').percent).toBeLessThan(70);
   });
 
+  it('læser 1560 og 1.560 som samme tal', () => {
+    const price = card('En bil har grundprisen 144.000 kr.');
+    expect(scorer.score(price, '1560, 1482 og 1404').percent).toBe(100);
+    expect(scorer.score(price, '1.560, 1.482 og 1.404 kr.').percent).toBe(100);
+    expect(scorer.score(price, '1560').percent).toBeLessThan(70);
+  });
+
   it('lader betydning trække op, men aldrig ned', () => {
     const c = card('Hvad er forskellen på en klasse og et objekt?');
     const words = scorer.score(c, 'en skabelon');

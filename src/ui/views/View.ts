@@ -20,8 +20,11 @@ export interface View {
   readonly intro: string;
   readonly usesProgressLine: boolean;
   readonly showsSchema: boolean;
-  /** Tæller i fanen, fx "12/43". Tom = ingen. */
-  tabCount(): string;
+  /** Til startsiden: et kort tegn og én linje om spillet. */
+  readonly sign: string;
+  readonly blurb: string;
+  /** Hvor langt man er nået, eller null når spillet ikke har noget at nå. */
+  progress(): { done: number; total: number } | null;
   /** Teksten i badget øverst til højre. */
   status(): string;
   show(): void;

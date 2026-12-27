@@ -6,7 +6,8 @@ const emptyQuiz = (): QuizProgress => ({ answers: {}, topic: '', pos: 0 });
 
 function fresh(): Progress {
   return {
-    view: 'sql',
+    theme: 'dark',
+    view: '',
     sql: { solved: [], drafts: {}, current: '' },
     quiz: {},
     flash: { subject: 'all', marks: {}, topic: '', pos: 0, shuffled: false, ai: false, seed: 1 },

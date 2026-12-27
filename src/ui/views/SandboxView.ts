@@ -12,6 +12,8 @@ export class SandboxView implements View {
   readonly id = 'sandbox';
   readonly name = 'Sandkasse';
   readonly title = 'Sandkasse';
+  readonly sign = ';';
+  readonly blurb = 'Fri SQL på hele databasen. Prøv dig frem, og nulstil, når du vil.';
   readonly intro = 'Fri SQL mod hele databasen. Ingen opgaver og intet tjek.';
   readonly usesProgressLine = false;
   readonly showsSchema = true;
@@ -39,7 +41,7 @@ export class SandboxView implements View {
     };
   }
 
-  tabCount(): string { return ''; }
+  progress(): null { return null; }
   status(): string { return this.db ? 'Fri SQL' : 'Indlæser SQLite …'; }
   show(): void {}
   insert(text: string): void { insertAtCursor(this.ref<HTMLTextAreaElement>('sql'), text); }

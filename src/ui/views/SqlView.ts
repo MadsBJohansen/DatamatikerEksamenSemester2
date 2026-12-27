@@ -12,6 +12,8 @@ export class SqlView implements View {
   readonly id = 'sql';
   readonly name = 'SQL-træner';
   readonly title = 'SQL-træner';
+  readonly sign = 'SELECT';
+  readonly blurb = `${EXERCISES.length} opgaver på jeres egen database. Du skriver SQL og får svaret rettet med det samme.`;
   readonly intro = `Opgaver på jeres 9 tabeller fra <span class="mono">createDB.sql</span> med data fra <span class="mono">initData.sql</span> (${EXERCISES.length} opgaver).`;
   readonly usesProgressLine = true;
   readonly showsSchema = true;
@@ -27,7 +29,7 @@ export class SqlView implements View {
     this.ref = m.ref;
     const sql = this.ref<HTMLTextAreaElement>('sql');
     editorKeys(sql, () => this.run());
-    sql.addEventListener('input', () => { this.progress.drafts[this.current.id] = sql.value; this.ctx.store.save(); });
+    sql.addEventListener('input', () => { this.saved.drafts[this.current.id] = sql.value; this.ctx.store.save(); });
     this.ref('run').onclick = () => this.run();
     this.ref('hint').onclick = () => this.box('<b>Hint:</b> ' + this.current.hint);
     this.ref('solution').onclick = () => this.box(`<b>Løsning</b> (én af flere mulige):<pre>${esc(this.current.solution)}</pre>`);
@@ -37,16 +39,16 @@ export class SqlView implements View {
     };
   }
 
-  private get progress() { return this.ctx.store.state.sql; }
+  private get saved() { return this.ctx.store.state.sql; }
 
   private get current(): Exercise {
-    return EXERCISES.find(e => e.id === this.progress.current) ?? EXERCISES[0];
+    return EXERCISES.find(e => e.id === this.saved.current) ?? EXERCISES[0];
   }
 
-  tabCount(): string { return `${this.solvedCount}/${EXERCISES.length}`; }
+  progress() { return { done: this.solvedCount, total: EXERCISES.length }; }
   status(): string { return this.grader ? `${this.solvedCount} / ${EXERCISES.length} løst` : 'Indlæser SQLite …'; }
 
-  private get solvedCount(): number { return EXERCISES.filter(e => this.progress.solved.includes(e.id)).length; }
+  private get solvedCount(): number { return EXERCISES.filter(e => this.saved.solved.includes(e.id)).length; }
 
   ready(sql: SqlJsStatic): void {
     this.grader = new ExerciseGrader(sql);
@@ -55,12 +57,12 @@ export class SqlView implements View {
 
   show(): void {
     const e = this.current;
-    this.progress.current = e.id;
+    this.saved.current = e.id;
     this.ref('level').textContent = LEVELS.find(l => l.id === e.level)!.name;
     this.ref('tables').innerHTML = `Tabeller: <span class="mono">${esc(e.tables)}</span>`;
     this.ref('title').textContent = e.title;
     this.ref('task').innerHTML = e.task;
-    this.ref<HTMLTextAreaElement>('sql').value = this.progress.drafts[e.id] ?? '';
+    this.ref<HTMLTextAreaElement>('sql').value = this.saved.drafts[e.id] ?? '';
     this.ref('hintbox').hidden = this.ref('expected').hidden = true;
     verdict(this.ref('verdict'), '');
     this.ref('out').innerHTML = this.ref('expout').innerHTML = '';
@@ -70,7 +72,7 @@ export class SqlView implements View {
   insert(text: string): void { insertAtCursor(this.ref<HTMLTextAreaElement>('sql'), text); }
 
   private renderLine(): void {
-    const solved = this.progress.solved;
+    const solved = this.saved.solved;
     this.ctx.line.render(LEVELS.map(level => {
       const list = EXERCISES.filter(e => e.level === level.id);
       return {
@@ -81,7 +83,7 @@ export class SqlView implements View {
           state: solved.includes(e.id) ? 'ok' as const : undefined, current: e.id === this.current.id,
         })),
       };
-    }), { step: id => { this.progress.current = id; this.ctx.changed(); this.show(); } }, 'Opgaver');
+    }), { step: id => { this.saved.current = id; this.ctx.changed(); this.show(); } }, 'Opgaver');
   }
 
   private box(html: string): void {
@@ -103,7 +105,7 @@ export class SqlView implements View {
     out.innerHTML = (g.mine.columns.length ? resultTable(g.mine, 'Dit resultat') : `<p class="cnt">${g.changed} række(r) ændret i seneste sætning.</p>`)
       + (g.check ? resultTable(g.check, `Kontrol <span class="mono">${esc(e.check)}</span>`) : '');
     if (g.correct) {
-      if (!this.progress.solved.includes(e.id)) this.progress.solved.push(e.id);
+      if (!this.saved.solved.includes(e.id)) this.saved.solved.push(e.id);
       verdict(v, 'ok', 'Korrekt!', e.check ? 'Databasen ser ud, som den skal.' : 'Resultatet matcher løsningen.');
       this.ctx.changed();
       this.renderLine();

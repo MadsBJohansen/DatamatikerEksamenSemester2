@@ -851,5 +851,84 @@
     ]
    }
   ]
+ },
+ "p67": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public List<Contract> findAllActiveContracts(){\n    List<Contract> activeContracts = new ArrayList<>();\n\n    for (Contract contract : contractRepo.findAllContracts()){\n        if (contract.isActive()){\n            activeContracts.add(contract);\n        }\n    }\n    return activeContracts;\n}",
+    "start": 352,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   },
+   {
+    "lang": "java",
+    "code": "public int countAllActiveContracts(){\n    return findAllActiveContracts().size();\n}",
+    "start": 364,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   }
+  ]
+ },
+ "p68": {
+  "caption": "CarRepo.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public List<Car> findAllCars() {\n    String sql = \"\"\"\n            SELECT car.*,\n                (\n                    SELECT status\n                    FROM car_status_log\n                    WHERE car_id = car.id\n                    ORDER BY changed_at DESC, id DESC\n                    LIMIT 1     \n                ) AS status\n            FROM car\n            ORDER BY car.id DESC\n            \"\"\";\n\n    return jdbcTemplate.query(sql, (rs, rowNum) -> {\n        Car car = carRowMapper.mapRow(rs, rowNum);\n        car.setStatus(rs.getString(\"status\"));\n        return car;\n    });\n}",
+    "start": 173,
+    "fields": [
+     "jdbcTemplate"
+    ]
+   }
+  ]
+ },
+ "p69": {
+  "caption": "ContractException.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public class ContractException extends RuntimeException {\n    // Ansvarlig: MJ\n    public ContractException(String message) {\n        super(message);\n    }\n\n    // Ansvarlig: AA\n    public ContractException(String message, Throwable cause) {\n        super(message, cause);\n    }\n}",
+    "start": 3,
+    "fields": []
+   }
+  ]
+ },
+ "p70": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "public void cancelContract(int id) {\n    // Locks the contract, so it cannot be edited while it is being canceled.\n    Contract contract = contractRepo.findByIdForUpdate(id);\n    if (!canCancel(contract)) {\n        throw new ContractException(\"Only contracts that have not started can be canceled\");\n    }\n\n    contractRepo.cancelContract(id, now());\n\n    int carId = contract.getCarId();\n    // The car stays rented if another contract on the car starts within 4 months.\n    if (!contractRepo.hasOtherContractStartingBefore(\n            carId, id, LocalDate.now().plusMonths(contract.getRentedWithinMonths()))) {\n        carService.changeStatus(carId, CarStatus.AVAILABLE);\n    }\n}",
+    "start": 229,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   }
+  ]
+ },
+ "p71": {
+  "caption": "ContractService.java",
+  "parts": [
+   {
+    "lang": "java",
+    "code": "// The price is only calculated again if the car or the length of the period changes.\n// Otherwise the customer keeps the price from when the contract was made.\nif (carChanged || contract.getPeriod() != savedContract.getPeriod()) {\n    contract.setMonthlyPrice(calculateMonthlyPrice(newCarId).multiply(rateDiscount(contract)));\n} else {\n    contract.setMonthlyPrice(savedContract.getMonthlyPrice());\n}",
+    "start": 310,
+    "fields": [
+     "contractRepo",
+     "damageRepo",
+     "carService"
+    ]
+   }
+  ]
  }
 }

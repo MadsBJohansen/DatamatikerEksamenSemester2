@@ -49,3 +49,16 @@ describe('FlashcardSession', () => {
     expect(b.list.map(c => c.id)).toEqual(order);
   });
 });
+
+describe('ProgressStore', () => {
+  it('starter i mørkt tema, husker lyst, og beholder fremskridt fra før temaet fandtes', () => {
+    const storage = memory();
+    storage.setItem('bilabonnement-eksamenstraening-v1', JSON.stringify({ view: 'su', sql: { solved: ['sql01'] } }));
+    const old = new ProgressStore(storage);
+    expect(old.state.theme).toBe('dark');
+    expect(old.state.sql.solved).toEqual(['sql01']);
+    old.state.theme = 'light';
+    old.save();
+    expect(new ProgressStore(storage).state.theme).toBe('light');
+  });
+});

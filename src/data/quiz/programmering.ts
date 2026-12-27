@@ -105,7 +105,7 @@ export const PROGRAMMERING_QUESTIONS: QuizQuestion[] = [
     text: "Hvad er månedsprisen for en bil med `base_price` 120.000 kr. på en 12-måneders kontrakt?",
     correct: "1.170 kr.",
     wrong: ["1.300 kr.", "1.235 kr."],
-    explain: "120.000 × 0,3 = 36.000. / 36 = 1.000. × 1,3 = 1.300. 12 måneder giver 10 % rabat: 1.300 × 0,9 = 1.170 kr. (6 måneder ville give 1.235 kr.)",
+    explain: "120.000 × 0,3 = 36.000. / 36 = 1.000. × 1,3 = 1.300. 12 måneder giver 10 % rabat: 1.300 × 0,9 = 1.170 kr. (6 måneder giver 5 % rabat: 1.235 kr.) Restværdien på 70 % efter 36 måneder og de 30 % oveni er jeres egne antagelser (afsnit 3.6).",
   },
   {
     id: "p16", topic: "Service",
@@ -174,7 +174,7 @@ export const PROGRAMMERING_QUESTIONS: QuizQuestion[] = [
     id: "p25", topic: "Service",
     text: "Hvorfor giver `encoder.encode(\"demo\")` en ny hash hver gang?",
     correct: "BCrypt bruger et tilfældigt salt, som gemmes inde i hashen",
-    wrong: ["Fordi tidspunktet indgår i hashen", "Fordi tidspunktet for kaldet indgår i hashen, så den udløber efter et stykke tid"],
+    wrong: ["Fordi rækkefølgen af tegnene i passwordet blandes, før det hashes", "Fordi tidspunktet for kaldet indgår i hashen, så den udløber efter et stykke tid"],
     explain: "Saltet gør, at to brugere med samme password får forskellige hashes. `matches()` læser saltet ud af den gemte hash.",
   },
   {
@@ -293,14 +293,14 @@ export const PROGRAMMERING_QUESTIONS: QuizQuestion[] = [
     id: "p42", topic: "Database",
     text: "Hvorfor har jeres database en `car_status_log`-tabel i stedet for en `status`-kolonne i `car`?",
     correct: "For at gemme bilens historik; nuværende status er den nyeste række",
-    wrong: ["Fordi en bil kan have flere statusser på samme tid, fx både RENTED og DAMAGED", "For at kunne slette en bil uden at skulle ændre noget i tabellen `contract` bagefter"],
+    wrong: ["Fordi en bil kan have flere statusser på samme tid, fx både RENTED og UNDER_REPAIR", "For at kunne slette en bil uden at skulle ændre noget i tabellen `contract` bagefter"],
     explain: "Hver ændring er en INSERT. Nuværende status findes med `ORDER BY changed_at DESC, id DESC LIMIT 1`.",
   },
   {
     id: "p43", topic: "Database",
     text: "Hvorfor sorterer statusforespørgslerne på `changed_at DESC, id DESC` og ikke kun `changed_at DESC`?",
     correct: "Hvis to rækker har samme tidspunkt, afgør id'et, hvilken der er nyest",
-    wrong: ["Fordi `changed_at` kan være NULL", "Fordi `changed_at` kan være NULL, og så ville rækken ellers blive sorteret øverst"],
+    wrong: ["Fordi `LIMIT 1` kræver, at man sorterer på mindst to kolonner", "Fordi `changed_at` kan være NULL, og så ville rækken ellers blive sorteret øverst"],
     explain: "`changed_at` har kun sekunder. Fx sætter `createCar` AVAILABLE og en kontrakt RENTED kort efter hinanden. AUTO_INCREMENT-id stiger altid.",
   },
   {
@@ -336,7 +336,7 @@ export const PROGRAMMERING_QUESTIONS: QuizQuestion[] = [
     text: "Bilerne har `brand` og `model` direkte i `car`. Hvilken normaliseringsdiskussion kan en censor tage?",
     correct: "Modellen bestemmer mærket: en transitiv afhængighed, der strengt taget bryder 3NF",
     wrong: ["Det bryder 1NF, fordi mærke og model tilsammen beskriver bilen og derfor burde stå i én fælles kolonne", "Det er et krav for at bruge AUTO_INCREMENT"],
-    explain: "I en tidligere ERD-version lå mærke og model i egne tabeller. Det nuværende valg er enklere, men skal kunne forsvares som en bevidst forenkling.",
+    explain: "Rapporten kalder det en bevidst undtagelse (afsnit 5.3): det gør oprettelse af biler enkel, og casen kræver ikke en liste over mærker.",
   },
   {
     id: "p49", topic: "Database",
@@ -377,7 +377,7 @@ export const PROGRAMMERING_QUESTIONS: QuizQuestion[] = [
     id: "p54", topic: "CSS",
     text: "Status-badgen har `class=\"badge\" th:classappend=\"|car-status-${change.status}|\"`. Hvordan får den sin farve?",
     correct: "Thymeleaf tilføjer en klasse som `car-status-RENTED`, og CSS-reglen `.car-status-RENTED` giver farven",
-    wrong: ["CSS læser `th:classappend` og finder selv statussen", "CSS læser `th:classappend` i browseren og finder selv den farve, der passer til bilens status"],
+    wrong: ["`change.status` indeholder selve farvekoden, og den sættes direkte på badgen", "CSS læser `th:classappend` i browseren og finder selv den farve, der passer til bilens status"],
     explain: "Klassen bygges på serveren ud fra statussen i databasen. Derfor skal CSS have én regel pr. status, fx `.car-status-AVAILABLE` (grøn) og `.car-status-RENTED` (blå).",
   },
   {
@@ -463,5 +463,40 @@ export const PROGRAMMERING_QUESTIONS: QuizQuestion[] = [
     correct: "Rammen vises, når man bruger tastaturet, men ikke når man klikker med musen",
     wrong: ["`:focus-visible` virker kun på links, `:focus` kun på knapper", "Rammen vises, når man klikker med musen, men ikke når man bruger tastaturet, så den ikke er i vejen"],
     explain: "Browseren afgør, om fokus skal vises. Tastaturbrugere kan se, hvor de er (tilgængelighed), uden at musebrugere får en ramme ved hvert klik.",
+  },
+  {
+    id: "p67", topic: "Service",
+    text: "Statistics viser antal udlejede biler med `contractService.countAllActiveContracts()`. Hvorfor tæller I ikke bare biler med status RENTED?",
+    correct: "En bil bliver RENTED op til fire måneder før start, så fremtidige aftaler ville tælle med",
+    wrong: ["`countCarsByStatus()` kan kun tælle biler med status AVAILABLE", "RENTED slettes fra `car_status_log`, når bilen har været udlejet i en måned, så tallet ville blive for lavt"],
+    explain: "Fejlen blev fundet i TC-05: Statistics viste tre udlejede biler, men kun to lejemål var begyndt. `isActive()` kræver, at startdatoen er nået (afsnit 8.7).",
+  },
+  {
+    id: "p68", topic: "Repository",
+    text: "`findAllCars()` kalder `car.setStatus(rs.getString(\"status\"))` efter `carRowMapper`. Hvilken fejl gav det, da statussen ikke blev overført?",
+    correct: "Bilens status var `null`, så formularen til nye kontrakter viste ingen ledige biler",
+    wrong: ["Alle biler stod som AVAILABLE, så den samme bil kunne bookes to gange i samme periode", "MySQL afviste forespørgslen, fordi `status` ikke er en kolonne i `car`"],
+    explain: "Det var fejlen i TC-01 (GitHub-issue #271). SQL'en hentede statussen fra `car_status_log`, men den kom aldrig med over i `Car`-objektet. Unit testene fandt den ikke, fordi repositoryet er en mock.",
+  },
+  {
+    id: "p69", topic: "Service",
+    text: "Hvorfor har `ContractException` også en konstruktør med `Throwable cause`?",
+    correct: "Så den oprindelige databasefejl følger med, når den pakkes ind i en ContractException",
+    wrong: ["Så Spring ved, at transaktionen skal rulles tilbage", "Så `getMessage()` kan vise både den oprindelige og den nye fejlbesked til brugeren i browseren"],
+    explain: "`createContract()` fanger `DataIntegrityViolationException` og kaster `new ContractException(\"Check the customer, car, location and contract details.\", e)`. Rollback sker under alle omstændigheder, fordi klassen arver fra RuntimeException.",
+  },
+  {
+    id: "p70", topic: "Service",
+    text: "Hvad sker der med bilen, når en kontrakt annulleres i `cancelContract()`?",
+    correct: "Den bliver AVAILABLE, medmindre en anden kontrakt på bilen starter inden for fire måneder",
+    wrong: ["Den beholder status RENTED, til dataregistrering selv markerer den som klar", "Den bliver altid AVAILABLE, fordi annulleringen også fjerner bilens andre kontrakter"],
+    explain: "`hasOtherContractStartingBefore(...)` afgør det. Kontrakten slettes ikke: `canceled_at` sættes til tidspunktet, så historikken bevares.",
+  },
+  {
+    id: "p71", topic: "Service",
+    text: "Hvornår beregnes månedsprisen igen, når en kontrakt redigeres?",
+    correct: "Kun hvis bilen eller lejeperioden ændres",
+    wrong: ["Hver gang der gemmes, så prisen altid følger bilens nuværende grundpris", "Aldrig, for prisen låses, når kontrakten bliver oprettet"],
+    explain: "Ellers beholder kunden prisen fra aftalens indgåelse, også selv om bilens grundpris er ændret siden.",
   },
 ];
